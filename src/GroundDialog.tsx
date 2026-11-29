@@ -38,8 +38,11 @@ export default function GroundDialogHost() {
     pending?.resolve(result)
     setPending(null)
   }
+  // Mount only while open: Blueprint keeps an overlay's portal in the DOM after its first open, so an
+  // always-mounted dialog sits *below* any overlay (e.g. a confirm Alert) whose portal was created later.
+  if (!pending) return null
   return (
-    <Dialog isOpen={pending !== null} title={pending?.title ?? ''} onClose={() => close(null)}>
+    <Dialog isOpen title={pending.title} onClose={() => close(null)}>
       <DialogBody>
         <GroundFields value={ground} onChange={setGround} />
       </DialogBody>
