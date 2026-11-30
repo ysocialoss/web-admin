@@ -42,7 +42,7 @@ export function UserInvitesDialog({ user, invites, onClose, onSaved, onAccessLos
           {invites.override === null ? ' This account uses the default allowance.' : ' This account has a custom allowance.'}
         </p>
         <FormGroup label="Invite allowance" labelFor="invite-allowance"
-          helperText="Open invites and redeemed invites count. Expired and revoked invites do not.">
+          helperText="Every invite link the member ever created counts: open, used, expired and revoked.">
           <NumericInput id="invite-allowance" min={0} max={1000} value={value} disabled={saving} fill
             onValueChange={next => setValue(Number.isFinite(next) ? Math.max(0, Math.min(1000, Math.round(next))) : 0)} />
         </FormGroup>
