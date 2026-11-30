@@ -7,6 +7,7 @@ import { Alert, Button, Callout, Card, Classes, H1, H4, NonIdealState, PopoverNe
 import { AccountActionDialog, UserActionDialog, UserActions } from './UserActions'
 import type { UserProfileAction } from './UserActions'
 import { UserBadgesDialog } from './UserBadgesDialog'
+import { UserInvitesDialog } from './UserInvitesDialog'
 import { CnsStatusNotice } from './CnsStatus'
 import UserPosts from './UserPosts'
 import { PostGif, PostVoice } from './PostPreview'
@@ -31,6 +32,7 @@ export default function Moderation({ onAccessLost, pathname, onNavigate, onOpenP
   const [profileAction, setProfileAction] = useState<UserProfileAction | null>(null)
   const [accountAction, setAccountAction] = useState<AccountAction | null>(null)
   const [badgeUserId, setBadgeUserId] = useState<string | null>(null)
+  const [inviteUserId, setInviteUserId] = useState<string | null>(null)
   const [editingPostId, setEditingPostId] = useState<string | null>(null)
   const [confirmation, setConfirmation] = useState<'post' | 'images' | 'visibility' | null>(null)
   const [removing, setRemoving] = useState(false)
@@ -92,7 +94,8 @@ export default function Moderation({ onAccessLost, pathname, onNavigate, onOpenP
         <H1 id="moderation-heading">{target?.kind === 'post' ? target.type : isUser ? 'User profile' : 'Content details'}</H1>
         {target?.kind === 'user' && target.canEditProfile && <PopoverNext placement="bottom-end"
           content={<UserActions user={target} onAction={setProfileAction} onAccountAction={setAccountAction}
-            onBadges={target.canEditBadges ? () => setBadgeUserId(target.id) : undefined} />}>
+            onBadges={target.canEditBadges ? () => setBadgeUserId(target.id) : undefined}
+            onInvites={target.canEditInvites ? () => setInviteUserId(target.id) : undefined} />}>
           <Button icon="edit" endIcon="chevron-down">Profile actions</Button>
         </PopoverNext>}
         {target?.kind === 'post' && <div className="admin-toolbar">
@@ -150,6 +153,13 @@ export default function Moderation({ onAccessLost, pathname, onNavigate, onOpenP
               ? { ...current, target: { ...current.target, badges } }
               : current)
           }} />}
+      {target?.kind === 'user' && target.canEditInvites && target.invites && target.id === inviteUserId &&
+        <UserInvitesDialog key={target.id} user={target} invites={target.invites} onClose={() => setInviteUserId(null)}
+          onAccessLost={onAccessLost} onSaved={() => {
+            setInviteUserId(null)
+            setRevision(value => value + 1)
+            setNotice('Invite allowance updated.')
+          }} />}
       {target?.kind === 'user' && profileAction && <UserActionDialog user={target} action={profileAction}
         onClose={() => setProfileAction(null)} onAccessLost={onAccessLost} onSaved={() => {
           setProfileAction(null)
@@ -205,6 +215,10 @@ function UserDetails({ user }: { user: Extract<ModerationDetail, { kind: 'user' 
         </dd></div>
         <div><dt>ysocialoss contributions</dt><dd>{user.github.contributionCount?.toLocaleString() ?? 'Pending'}</dd></div>
       </>}
+      {user.invites && <div><dt>Invites</dt><dd>
+        {user.invites.used} of {user.invites.allowance} used{user.invites.override === null ? ' (default)' : ''}
+      </dd></div>}
+      {user.invites?.invitedBy && <div><dt>Invited by</dt><dd>@{user.invites.invitedBy.handle}</dd></div>}
       <div><dt>Followers</dt><dd>{user.followerCount.toLocaleString()}</dd></div>
       <div><dt>Following</dt><dd>{user.followingCount.toLocaleString()}</dd></div>
       <div><dt>Joined</dt><dd><time dateTime={user.joined}>{new Date(user.joined).toLocaleDateString()}</time></dd></div>

@@ -11,11 +11,12 @@ type ImageAction = 'replaceAvatar' | 'replaceBanner'
 export type UserProfileAction = Action | ImageAction
 type SavedProfile = Pick<ManagedUser, 'id'> & Partial<ManagedUser>
 
-export function UserActions({ user, onAction, onAccountAction, onBadges }: {
+export function UserActions({ user, onAction, onAccountAction, onBadges, onInvites }: {
   user: Pick<ManagedUser, 'handle' | 'bannedAt' | 'canModerateAccount'>
   onAction: (action: UserProfileAction) => void
   onAccountAction: (action: AccountAction) => void
   onBadges?: () => void
+  onInvites?: () => void
 }) {
   return <Menu aria-label={`Actions for ${user.handle}`}>
     <MenuItem text="Clear Bio" icon="eraser" onClick={() => onAction('clearBio')} />
@@ -29,6 +30,7 @@ export function UserActions({ user, onAction, onAccountAction, onBadges }: {
     <MenuItem text="Change Bio" icon="edit" onClick={() => onAction('changeBio')} />
     <MenuItem text="Change Pronouns" icon="edit" onClick={() => onAction('changePronouns')} />
     {onBadges && <MenuItem text="Manage Badges" icon="badge" onClick={onBadges} />}
+    {onInvites && <MenuItem text="Manage Invites" icon="envelope" onClick={onInvites} />}
     {user.canModerateAccount && <>
       <MenuDivider />
       {user.bannedAt
