@@ -3,16 +3,35 @@ import { z } from 'zod'
 import type { Ground } from './ground'
 
 const user = z.object({ id: z.uuid(), name: z.string(), handle: z.string(), joined: z.string(), avatarUrl: z.string().nullable() })
-export const roles = z.enum(['admin', 'moderator', 'og', 'user'])
-const badgeFields = z.object({ icon: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), tooltip: z.string() })
-const badge = badgeFields.extend({ id: z.uuid() })
+export const roles = z.enum(['admin', 'moderator', 'user'])
+const badgeKeys = z.enum(['moderator', 'developer', 'og', 'bug-hunter', 'community-contributor', 'event-winner'])
+const badgeFields = z.object({
+  tooltip: z.string(),
+  label: z.string(),
+  rare: z.boolean(),
+})
+const badge = badgeFields.extend({
+  id: z.uuid(),
+  key: z.union([badgeKeys, z.literal('custom')]),
+  icon: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).nullable(),
+})
+export type BadgeKey = z.infer<typeof badgeKeys>
+export type BadgePreset = z.infer<typeof badgePreset>
 const badges = z.array(badge).default([])
 export type UserBadge = z.infer<typeof badge>
-const badgeOptions = z.object({
-  icons: z.array(z.string()),
-  presets: z.array(badgeFields.extend({ label: z.string() })),
-})
+const badgePreset = badgeFields.extend({ key: badgeKeys })
+const badgeOptions = z.object({ presets: z.array(badgePreset) })
+const cnsStatus = z.object({
+  status: z.string(),
+  restrictions: z.array(z.string()),
+  reasonCode: z.string().nullable(),
+  automated: z.boolean(),
+  since: z.string().nullable(),
+  expiresAt: z.string().nullable(),
+}).nullable().default(null)
+export type CnsStatus = NonNullable<z.infer<typeof cnsStatus>>
 const accountStatus = {
+  cnsStatus,
   bannedAt: z.string().nullable().default(null),
   banReason: z.string().nullable().default(null),
   canModerateAccount: z.boolean().default(false),
@@ -46,7 +65,7 @@ export async function loadPronounRecommendations(signal: AbortSignal) {
 export type BulkProfileAction = 'changeName' | 'changeBio'
 export type AccountAction = 'ban' | 'unban' | 'remove'
 export type BadgeChange =
-  | ({ action: 'add' } & z.infer<typeof badgeFields>)
+  | { action: 'add'; key: BadgeKey }
   | { action: 'remove'; id: string }
 
 export async function loadBadgeOptions(signal: AbortSignal) {
@@ -60,6 +79,15 @@ export async function updateUserBadges(id: string, change: BadgeChange) {
     body: JSON.stringify(change),
   })
   return z.object({ badges: z.array(badge) }).parse(result).badges
+}
+
+export async function updateUsersBadges(ids: string[], action: 'add' | 'remove', key: BadgeKey) {
+  const result = await adminRequest('/api/admin/users/badges', undefined, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ids, action, key }),
+  })
+  return z.object({ users: z.array(z.object({ id: z.uuid(), badges: z.array(badge) })), skipped: z.number().int() }).parse(result)
 }
 
 export async function moderateAccount(id: string, change: { action: 'ban'; reason: string; ground: Ground } | { action: 'unban' | 'remove' }) {

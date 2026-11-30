@@ -7,6 +7,7 @@ import { Alert, Button, Callout, Card, Classes, H1, H4, NonIdealState, PopoverNe
 import { AccountActionDialog, UserActionDialog, UserActions } from './UserActions'
 import type { UserProfileAction } from './UserActions'
 import { UserBadgesDialog } from './UserBadgesDialog'
+import { CnsStatusNotice } from './CnsStatus'
 import UserPosts from './UserPosts'
 import { PostGif, PostVoice } from './PostPreview'
 import PostImageAttachments from './PostImageAttachments'
@@ -191,6 +192,7 @@ function UserDetails({ user }: { user: Extract<ModerationDetail, { kind: 'user' 
       {user.bannedAt && <Tag minimal intent="danger">Banned</Tag>}
     </header>
     {user.bannedAt && <Callout intent="danger" title="Account banned">{user.banReason}</Callout>}
+    {user.cnsStatus && <CnsStatusNotice status={user.cnsStatus} />}
     <section aria-labelledby="admin-bio-heading">
       <H4 id="admin-bio-heading">Bio</H4>
       <Text className="overview-details">{user.bio || 'No bio provided.'}</Text>
