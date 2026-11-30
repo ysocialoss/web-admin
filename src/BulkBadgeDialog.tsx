@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, Callout, Dialog, DialogBody, DialogFooter, Tag } from '@blueprintjs/core'
 import { AdminAccessError, AdminRoleRequiredError, updateUsersBadges } from './adminApi'
-import type { BadgeKey, UserBadge } from './adminApi'
+import type { BadgeKey } from './adminApi'
 import { BadgePreview } from './BadgePreview'
 import { useBadgePresets } from './useBadgePresets'
 
@@ -49,7 +49,7 @@ export function BulkBadgeDialog({ ids, onClose, onSaved, onAccessLost }: {
             <label className="admin-badge-choice">
               <input type="radio" name="bulk-badge" value={preset.key} checked={key === preset.key} disabled={saving}
                 onChange={() => setKey(preset.key)} />
-              <BadgePreview badge={preset as UserBadge} />
+              <BadgePreview badge={preset} />
               <span className="admin-badge-label">
                 <strong>{preset.label}</strong>
                 {preset.rare && <Tag minimal intent="warning">Rare</Tag>}

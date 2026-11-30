@@ -4,16 +4,17 @@ import type { Ground } from './ground'
 
 const user = z.object({ id: z.uuid(), name: z.string(), handle: z.string(), joined: z.string(), avatarUrl: z.string().nullable() })
 export const roles = z.enum(['admin', 'moderator', 'user'])
-const badgeTones = z.enum(['green', 'blue', 'amber', 'red', 'pink', 'violet', 'teal', 'gray'])
 const badgeKeys = z.enum(['moderator', 'developer', 'og', 'bug-hunter', 'community-contributor', 'event-winner'])
 const badgeFields = z.object({
-  icon: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   tooltip: z.string(),
   label: z.string(),
-  tone: badgeTones,
   rare: z.boolean(),
 })
-const badge = badgeFields.extend({ id: z.uuid(), key: z.union([badgeKeys, z.literal('custom')]) })
+const badge = badgeFields.extend({
+  id: z.uuid(),
+  key: z.union([badgeKeys, z.literal('custom')]),
+  icon: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).nullable(),
+})
 export type BadgeKey = z.infer<typeof badgeKeys>
 export type BadgePreset = z.infer<typeof badgePreset>
 const badges = z.array(badge).default([])
