@@ -7,6 +7,8 @@ import { LoadingRows, LoadingStatus } from './LoadingState'
 import { AccountActionDialog, BulkProfileActionDialog, UserActions, UserActionDialog } from './UserActions'
 import type { UserProfileAction } from './UserActions'
 import { UserBadgesDialog } from './UserBadgesDialog'
+import { BulkBadgeDialog } from './BulkBadgeDialog'
+import { BadgeStrip } from './BadgePreview'
 import { CnsStatusTag } from './CnsStatus'
 import type { AccountAction, BulkProfileAction, ManagedUser } from './adminApi'
 
@@ -27,6 +29,7 @@ export default function Users({ onAccessLost, onOpenUser }: { onAccessLost: () =
   const [bulkProfileAction, setBulkProfileAction] = useState<BulkProfileAction | null>(null)
   const [accountAction, setAccountAction] = useState<{ user: ManagedUser; action: AccountAction } | null>(null)
   const [badgeUserId, setBadgeUserId] = useState<string | null>(null)
+  const [bulkBadges, setBulkBadges] = useState(false)
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
 
   useEffect(() => {
@@ -116,6 +119,7 @@ export default function Users({ onAccessLost, onOpenUser }: { onAccessLost: () =
           <span>{selected.length} selected</span>{' '}
           <Button icon="edit" disabled={saving !== null} onClick={() => setBulkProfileAction('changeName')}>Change Name</Button>
           <Button icon="edit" disabled={saving !== null} onClick={() => setBulkProfileAction('changeBio')}>Change Bio</Button>
+          {result.canEditBadges && <Button icon="badge" disabled={saving !== null} onClick={() => setBulkBadges(true)}>Change Badges</Button>}
           {roleTargets.length > 0 && <>
             <RoleSelect role={bulkRole} label="Role for selected users" disabled={saving !== null} onChange={setBulkRole} />
             <Button intent="primary" loading={saving === 'bulk'} disabled={saving !== null || !bulkRole} onClick={() => {
@@ -159,6 +163,7 @@ export default function Users({ onAccessLost, onOpenUser }: { onAccessLost: () =
                         <strong>{user.name || user.handle}</strong>
                         {user.name && <span>{user.handle}</span>}
                       </Button>
+                      <BadgeStrip badges={user.badges} />
                       {user.github && <div>
                         <a href={`https://github.com/${user.github.login}`} target="_blank" rel="noreferrer">GitHub · @{user.github.login}</a>
                         {!!user.github.contributionCount && <> <Tag minimal intent="success">Contributor · {user.github.contributionCount.toLocaleString()}</Tag></>}
@@ -199,6 +204,18 @@ export default function Users({ onAccessLost, onOpenUser }: { onAccessLost: () =
           ...current,
           users: current.users.map(user => user.id === badgeUser.id ? { ...user, badges } : user),
         })
+      }} />}
+    {bulkBadges && <BulkBadgeDialog ids={selected} onClose={() => setBulkBadges(false)} onAccessLost={onAccessLost}
+      onSaved={(saved, action) => {
+        const byId = new Map(saved.users.map(user => [user.id, user.badges]))
+        setResult(current => current && {
+          ...current,
+          users: current.users.map(user => byId.has(user.id) ? { ...user, badges: byId.get(user.id) ?? user.badges } : user),
+        })
+        setBulkBadges(false)
+        const count = saved.users.length
+        const done = count === 0 ? 'No badges changed' : `Badge ${action === 'add' ? 'added for' : 'removed from'} ${count} ${count === 1 ? 'user' : 'users'}`
+        setNotice({ kind: 'success', text: saved.skipped > 0 ? `${done}. Skipped ${saved.skipped} at the badge limit.` : `${done}.` })
       }} />}
     {profileAction && <UserActionDialog {...profileAction} onClose={() => setProfileAction(null)} onAccessLost={onAccessLost}
       onSaved={updated => {

@@ -288,26 +288,107 @@ html {
 .admin-badge-list li {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
 }
 
 .admin-badge-label {
+  display: flex;
   flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
   overflow-wrap: anywhere;
 }
 
-.admin-badge-preview {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
+.admin-badge-label small {
+  flex-basis: 100%;
+  opacity: 0.7;
 }
 
+.admin-badge-heading {
+  margin: 1rem 0 0.25rem;
+}
+
+.admin-badge-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.admin-badge-choice {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.admin-badge-strip {
+  display: inline-flex;
+  gap: 4px;
+  margin-inline-start: 0.5rem;
+  vertical-align: middle;
+}
+
+.admin-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.admin-badge-face {
+  display: inline-grid;
+  flex: 0 0 24px;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 30%;
+  --bt-k: 1;
+  --bt-fg: oklch(0.48 calc(0.17 * var(--bt-k)) var(--bt-h));
+  --bt-bg: oklch(0.955 calc(0.045 * var(--bt-k)) var(--bt-h));
+  --bt-ring: oklch(0.55 calc(0.15 * var(--bt-k)) var(--bt-h) / 0.38);
+  --bt-from: oklch(0.68 calc(0.17 * var(--bt-k)) var(--bt-h));
+  --bt-to: oklch(0.5 calc(0.18 * var(--bt-k)) calc(var(--bt-h) + 38));
+  --bt-shine: oklch(1 0 0 / 0.38);
+  --bt-edge: oklch(0.3 calc(0.1 * var(--bt-k)) var(--bt-h) / 0.35);
+  background-color: var(--bt-bg);
+  color: var(--bt-fg);
+  box-shadow: inset 0 0 0 1px var(--bt-ring);
+}
+
+.bp6-dark .admin-badge-face {
+  --bt-fg: oklch(0.86 calc(0.13 * var(--bt-k)) var(--bt-h));
+  --bt-bg: oklch(0.34 calc(0.07 * var(--bt-k)) var(--bt-h));
+  --bt-ring: oklch(0.8 calc(0.12 * var(--bt-k)) var(--bt-h) / 0.32);
+  --bt-from: oklch(0.66 calc(0.16 * var(--bt-k)) var(--bt-h));
+  --bt-to: oklch(0.45 calc(0.16 * var(--bt-k)) calc(var(--bt-h) + 38));
+  --bt-shine: oklch(1 0 0 / 0.26);
+  --bt-edge: oklch(0.1 0 0 / 0.5);
+}
+
+.admin-badge-face[data-rare] {
+  background-image: linear-gradient(140deg, var(--bt-from), var(--bt-to));
+  color: oklch(1 0 0);
+  box-shadow: inset 0 0 0 1px var(--bt-edge), inset 0 1px 0 var(--bt-shine);
+}
+
+.admin-badge-face[data-badge-tone="green"] { --bt-h: 150; }
+.admin-badge-face[data-badge-tone="blue"] { --bt-h: 255; }
+.admin-badge-face[data-badge-tone="amber"] { --bt-h: 75; }
+.admin-badge-face[data-badge-tone="red"] { --bt-h: 25; }
+.admin-badge-face[data-badge-tone="pink"] { --bt-h: 350; }
+.admin-badge-face[data-badge-tone="violet"] { --bt-h: 295; }
+.admin-badge-face[data-badge-tone="teal"] { --bt-h: 190; }
+.admin-badge-face[data-badge-tone="gray"] { --bt-h: 260; --bt-k: 0.12; }
+
 .admin-badge-icon {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
+  display: block;
+  width: 14px;
+  height: 14px;
   background-color: currentColor;
   mask-position: center;
   mask-repeat: no-repeat;
