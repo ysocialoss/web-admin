@@ -12,7 +12,17 @@ const badgeOptions = z.object({
   icons: z.array(z.string()),
   presets: z.array(badgeFields.extend({ label: z.string() })),
 })
+const cnsStatus = z.object({
+  status: z.string(),
+  restrictions: z.array(z.string()),
+  reasonCode: z.string().nullable(),
+  automated: z.boolean(),
+  since: z.string().nullable(),
+  expiresAt: z.string().nullable(),
+}).nullable().default(null)
+export type CnsStatus = NonNullable<z.infer<typeof cnsStatus>>
 const accountStatus = {
+  cnsStatus,
   bannedAt: z.string().nullable().default(null),
   banReason: z.string().nullable().default(null),
   canModerateAccount: z.boolean().default(false),

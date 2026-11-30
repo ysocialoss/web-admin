@@ -7,6 +7,7 @@ import { LoadingRows, LoadingStatus } from './LoadingState'
 import { AccountActionDialog, BulkProfileActionDialog, UserActions, UserActionDialog } from './UserActions'
 import type { UserProfileAction } from './UserActions'
 import { UserBadgesDialog } from './UserBadgesDialog'
+import { CnsStatusTag } from './CnsStatus'
 import type { AccountAction, BulkProfileAction, ManagedUser } from './adminApi'
 
 type UsersPage = ReturnType<typeof userList.parse>
@@ -163,6 +164,7 @@ export default function Users({ onAccessLost, onOpenUser }: { onAccessLost: () =
                         {!!user.github.contributionCount && <> <Tag minimal intent="success">Contributor · {user.github.contributionCount.toLocaleString()}</Tag></>}
                       </div>}
                       {user.bannedAt && <Tag minimal intent="danger">Banned</Tag>}
+                      {user.cnsStatus && <CnsStatusTag status={user.cnsStatus} />}
                     </td>
                     <td className="admin-user-bio"><div><bdi>{user.pronouns || '—'}</bdi></div></td>
                     <td className="admin-user-bio"><div>{user.bio || '—'}</div></td>
