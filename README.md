@@ -14,7 +14,7 @@
 
 Both staff roles can read the dashboard, including overview metrics, recent signups and posts, service health, and user and post details.
 
-Open **Waitlist** to review new signups after they choose a handle. Admins can approve accounts. Pending accounts can browse but cannot make changes until approved.
+Open **Waitlist** to review new signups after they choose a handle. Admins can approve accounts. Pending accounts can browse but cannot make changes until approved. Members can also skip the waitlist with an invite link from another member. Admins can change how many invites a member has under **Profile actions**, **Manage Invites**, or reset it to the default.
 
 - Open **Content review** to search by author or text and filter by posts or replies. Open a result to inspect its content, attachments, author, and related posts. Admins can permanently remove a post or reply after confirming. Removal also deletes the replies under that item.
 - Open **Flags** to review image uploads rejected by NSFW screening in the last seven days. Staff can reveal the rejected image or open the uploader's profile. Admins can permanently remove a flag and its image.

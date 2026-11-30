@@ -98,6 +98,14 @@ export async function moderateAccount(id: string, change: { action: 'ban'; reaso
   })
 }
 
+export async function setInviteAllowance(id: string, allowance: number | null) {
+  await adminRequest('/api/admin/users/' + id + '/invites', undefined, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ allowance }),
+  })
+}
+
 export async function updateUserProfiles(ids: string[], action: BulkProfileAction, value: string) {
   const result = await adminRequest('/api/admin/users/profiles', undefined, {
     method: 'PATCH',
@@ -208,6 +216,14 @@ export const targetSchema = z.discriminatedUnion('kind', [
     github,
     canEditProfile: z.boolean(),
     canEditBadges: z.boolean().default(false),
+    canEditInvites: z.boolean().default(false),
+    invites: z.object({
+      allowance: z.number().int().nonnegative(),
+      override: z.number().int().nonnegative().nullable(),
+      used: z.number().int().nonnegative(),
+      remaining: z.number().int().nonnegative(),
+      invitedBy: z.object({ id: z.uuid(), handle: z.string() }).nullable(),
+    }).nullable().default(null),
     ...accountStatus,
     bannerUrl: z.string().nullable(),
     bannerCrop: z.object({

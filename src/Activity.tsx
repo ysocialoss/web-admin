@@ -30,7 +30,7 @@ const actionLabels: Record<string, string> = {
   removePost: 'Removed content', hidePost: 'Hid content', unhidePost: 'Restored visibility',
   editPostText: 'Edited post text', removeGif: 'Removed GIF', removeVoice: 'Removed voice message',
   addImage: 'Added image', replaceImage: 'Replaced image', removeImage: 'Removed image', removeImages: 'Removed images',
-  removeImageFlag: 'Removed image flag', clearAttachments: 'Cleared attachments', approveUser: 'Approved account',
+  removeImageFlag: 'Removed image flag', clearAttachments: 'Cleared attachments', approveUser: 'Approved account', setInviteAllowance: 'Changed invite allowance',
   banUser: 'Banned account', unbanUser: 'Unbanned account', removeUser: 'Removed account',
 }
 const label = (action: string) => actionLabels[action] ?? action
