@@ -3,7 +3,7 @@ import BarChart from './BarChart'
 import UserAvatar from './UserAvatar'
 import PostPreview, { PostVoice } from './PostPreview'
 import { LoadingRows, LoadingStatus } from './LoadingState'
-import type { AdminOverview } from './adminApi'
+import { voiceLabel, type AdminOverview } from './adminApi'
 import type { ModerationTarget } from './Moderation'
 import { Button, Card, Classes, H1, H2, HTMLTable, Icon, Tag, Text } from '@blueprintjs/core'
 import './Overview.css'
@@ -80,10 +80,10 @@ export default function Overview({ data, onOpenModeration, onNavigate, onRefresh
               {data.recentPosts.slice(0, 8).map(post => <tr key={post.id}>
                 <td><Button variant="minimal" alignText="left" className="admin-user-link" onClick={() =>
                   onOpenModeration({ kind: 'post', id: post.id })}>
-                  <PostPreview content={post.content} gif={post.gif} voiceUrl={post.voiceUrl} imageIds={post.imageIds} />
+                  <PostPreview content={post.content} gif={post.gif} voiceUrl={post.voiceUrl} voiceLabel={voiceLabel(post)} imageIds={post.imageIds} />
                   <span className={Classes.TEXT_MUTED}>{post.author}</span>
                 </Button>
-                {post.voiceUrl && <PostVoice url={post.voiceUrl} compact />}</td>
+                {post.voiceUrl && <PostVoice url={post.voiceUrl} label={voiceLabel(post)} compact />}</td>
                 <td><Tag minimal>{post.kind}</Tag></td>
                 <td className={Classes.TEXT_MUTED}><time dateTime={post.time}>{new Date(post.time).toLocaleDateString()}</time></td>
               </tr>)}

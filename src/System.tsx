@@ -111,7 +111,7 @@ function SystemBody({ data }: { data: SystemStatus }) {
         <div className="admin-panel-body">
           {available(queues) ? <Facts items={[
             ['Media deletions', <>{queues.mediaDeletions.pending} pending · {queues.mediaDeletions.due} due{queues.mediaDeletions.retrying > 0 && <Tag minimal intent="warning" className="admin-inline-tag">{queues.mediaDeletions.retrying} retrying</Tag>}</>],
-            ['Voice transcodes', <>{queues.voiceJobs.pending} pending{queues.voiceJobs.failed > 0 && <Tag minimal intent="danger" className="admin-inline-tag">{queues.voiceJobs.failed} failed</Tag>}</>],
+            ['Voice & audio transcodes', <>{queues.voiceJobs.pending} pending{queues.voiceJobs.failed > 0 && <Tag minimal intent="danger" className="admin-inline-tag">{queues.voiceJobs.failed} failed</Tag>}</>],
             ['GitHub contribution syncs', `${queues.githubContributions.due} due`],
             ['Push deliveries', <>{queues.pushDeliveries.pending} pending{queues.pushDeliveries.retrying > 0 && <Tag minimal intent="warning" className="admin-inline-tag">{queues.pushDeliveries.retrying} retrying</Tag>}</>],
             ['Push subscriptions', queues.pushSubscriptions.toLocaleString()],

@@ -170,10 +170,17 @@ const post = z.object({
   }).nullable().default(null),
   imageIds: z.array(z.uuid()).default([]),
   voiceUrl: z.string().startsWith('/api/voices/').nullable().default(null),
+  // "audio" is an uploaded MP3/WAV/FLAC file (served as Ogg/Opus); "voice" a recording.
+  voiceKind: z.enum(['voice', 'audio']).nullable().default(null),
+  voiceName: z.string().nullable().default(null),
   hasPoll: z.boolean().default(false),
   hiddenAt: z.iso.datetime().nullable().default(null),
 })
 export type AdminPostGif = z.infer<typeof post>['gif']
+/** How a post's voice attachment is named in lists: "Voice message" or the uploaded file's name. */
+export function voiceLabel(post: { voiceKind: 'voice' | 'audio' | null; voiceName: string | null }) {
+  return post.voiceKind === 'audio' ? `Audio: ${post.voiceName || 'untitled'}` : 'Voice message'
+}
 export const postList = z.object({
   posts: z.array(post), hasNextPage: z.boolean(), canModerate: z.boolean().default(false), canSetVisibility: z.boolean().default(false),
 })

@@ -13,11 +13,11 @@ export function PostGif({ gif, compact = false }: { gif: NonNullable<AdminPostGi
     onError={() => setFailedUrl(gif.url)} />
 }
 
-export function PostVoice({ url, compact = false }: { url: string; compact?: boolean }) {
+export function PostVoice({ url, label = 'Voice message', compact = false }: { url: string; label?: string; compact?: boolean }) {
   const [failedUrl, setFailedUrl] = useState<string>()
   return failedUrl === url
-    ? <Callout intent="warning" icon="volume-off">Voice message unavailable.</Callout>
-    : <audio src={url} controls preload="none" aria-label="Voice message"
+    ? <Callout intent="warning" icon="volume-off">{label} unavailable.</Callout>
+    : <audio src={url} controls preload="none" aria-label={label}
         className={compact ? 'admin-voice-preview' : 'admin-post-media'}
         onError={() => setFailedUrl(url)} />
 }
@@ -32,11 +32,11 @@ export function PostImage({ url, alt, compact = false }: { url: string; alt: str
     onError={() => setFailed(true)} />
 }
 
-export default function PostPreview({ content, gif, voiceUrl, imageIds }: {
-  content: string; gif: AdminPostGif; voiceUrl: string | null; imageIds: string[]
+export default function PostPreview({ content, gif, voiceUrl, voiceLabel = 'Voice message', imageIds }: {
+  content: string; gif: AdminPostGif; voiceUrl: string | null; voiceLabel?: string; imageIds: string[]
 }) {
   const imageId = imageIds[0]
-  if (!gif && !imageId) return <span className="admin-content-excerpt">{content || (voiceUrl ? 'Voice message' : 'Open media post')}</span>
+  if (!gif && !imageId) return <span className="admin-content-excerpt">{content || (voiceUrl ? voiceLabel : 'Open media post')}</span>
   return <span className="admin-post-preview">
     {imageId ? <PostImage key={imageId} url={`/api/admin/post-images/${imageId}`} alt="" compact /> : gif && <PostGif gif={gif} compact />}
     <span className="admin-content-excerpt">{content || (imageId ? 'Image attachment' : gif?.title || 'GIF post')}</span>

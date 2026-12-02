@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AdminAccessError, adminRequest, removeWithGround, setPostVisibility, targetSchema } from './adminApi'
+import { AdminAccessError, adminRequest, removeWithGround, setPostVisibility, targetSchema, voiceLabel } from './adminApi'
 import type { AccountAction, ModerationDetail } from './adminApi'
 import UserAvatar from './UserAvatar'
 import { LoadingRows, LoadingStatus } from './LoadingState'
@@ -129,7 +129,7 @@ export default function Moderation({ onAccessLost, pathname, onNavigate, onOpenP
             }} />
           {target.canRemove && target.imageIds.length > 0 &&
             <Button variant="minimal" intent="danger" icon="eraser" onClick={() => setConfirmation('images')}>Remove images</Button>}
-          {target.voiceUrl && <PostVoice url={target.voiceUrl} />}
+          {target.voiceUrl && <PostVoice url={target.voiceUrl} label={voiceLabel(target)} />}
           {target.pollTitle && <Callout icon="chart" title="Poll">{target.pollTitle}</Callout>}
           {target.quotedPostId && <Button variant="minimal" icon="citation"
             onClick={() => onNavigate('/moderation/post/' + target.quotedPostId)}>View quoted post</Button>}

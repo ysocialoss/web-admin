@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Alert, Button, ButtonGroup, Callout, Card, Classes, FormGroup, H1, HTMLSelect, HTMLTable, InputGroup, NonIdealState, SegmentedControl, Tag } from '@blueprintjs/core'
 import { z } from 'zod'
-import { AdminAccessError, adminRequest, postList, removeWithGround, setPostVisibility } from './adminApi'
+import { AdminAccessError, adminRequest, postList, removeWithGround, setPostVisibility, voiceLabel } from './adminApi'
 import { LoadingRows, LoadingStatus } from './LoadingState'
 import ContentMenu, { type ContentAction } from './ContentMenu'
 import PostPreview, { PostVoice } from './PostPreview'
@@ -14,12 +14,14 @@ const defaultFilters = { q: '', author: '', period: periodFilter.parse(undefined
 type PostRow = z.infer<typeof postList>['posts'][number]
 type PostChange = { post: PostRow; kind: 'visibility' | 'post' | 'gif' | 'voice' | 'images' | 'all' }
 const attachmentLabels = { gif: 'GIF', voice: 'voice message', images: 'images' }
+const attachmentLabel = (post: PostRow, kind: keyof typeof attachmentLabels) =>
+  kind === 'voice' && post.voiceKind === 'audio' ? 'audio' : attachmentLabels[kind]
 
 function changeLabel({ post, kind }: PostChange) {
   if (kind === 'visibility') return (post.hiddenAt ? 'Unhide ' : 'Hide ') + post.kind
   if (kind === 'post') return 'Delete ' + post.kind
   if (kind === 'all') return 'Clear All Attachments'
-  return 'Remove ' + attachmentLabels[kind]
+  return 'Remove ' + attachmentLabel(post, kind)
 }
 
 export default function ContentReview({ type, onType, onOpenPost, onOpenUser, onAccessLost, notice }: {
@@ -205,11 +207,11 @@ export default function ContentReview({ type, onType, onOpenPost, onOpenUser, on
           <HTMLTable striped className="overview-table admin-content-table">
             <thead><tr><th scope="col">Content</th><th scope="col">Author</th><th scope="col">Type</th><th scope="col">Published</th></tr></thead>
             <tbody>{result.posts.map(post => <tr key={post.id}>
-              <td><ContentMenu label={post.content || post.gif?.title || (post.imageIds.length ? 'Image attachment' : post.voiceUrl ? 'Voice message' : 'Open media post')}
+              <td><ContentMenu label={post.content || post.gif?.title || (post.imageIds.length ? 'Image attachment' : post.voiceUrl ? voiceLabel(post) : 'Open media post')}
                 onActivate={() => onOpenPost(post.id)} actions={postActions(post, result)}>
-                <PostPreview content={post.content} gif={post.gif} voiceUrl={post.voiceUrl} imageIds={post.imageIds} />
+                <PostPreview content={post.content} gif={post.gif} voiceUrl={post.voiceUrl} voiceLabel={voiceLabel(post)} imageIds={post.imageIds} />
               </ContentMenu>
-              {post.voiceUrl && <PostVoice url={post.voiceUrl} compact />}</td>
+              {post.voiceUrl && <PostVoice url={post.voiceUrl} label={voiceLabel(post)} compact />}</td>
               <td><ContentMenu label={post.author} actions={[
                 { label: 'Open author profile', icon: 'person', run: () => onOpenUser(post.authorId) },
                 { label: 'Filter by this author', icon: 'filter', run: () => {
@@ -247,7 +249,7 @@ export default function ContentReview({ type, onType, onOpenPost, onOpenUser, on
           ? `Permanently delete this ${change.post.kind.toLowerCase()} by ${change.post.author} and all its replies?`
           : change.kind === 'all'
             ? `Clear all attachments from this ${change.post.kind.toLowerCase()} by ${change.post.author}? Clearing a poll also removes its votes.`
-            : `Remove the ${attachmentLabels[change.kind]} from this ${change.post.kind.toLowerCase()} by ${change.post.author}?`}</p>
+            : `Remove the ${attachmentLabel(change.post, change.kind)} from this ${change.post.kind.toLowerCase()} by ${change.post.author}?`}</p>
       {removalError && <Callout intent="danger" role="alert">{removalError}</Callout>}
     </Alert>}
   </section>
