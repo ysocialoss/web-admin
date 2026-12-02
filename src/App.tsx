@@ -1,5 +1,5 @@
 import { moderationPath } from './moderationRoutes'
-import { useAdminOverview, useOpenReportCount } from './adminApi'
+import { useAdminOverview, useOpenReportCount, voiceLabel } from './adminApi'
 import { AdminConnection } from './AdminConnection'
 import { useAdminSession } from './useAdminSession'
 import { useEffect, useState } from 'react'
@@ -151,8 +151,8 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
               {matchingUsers.map((user) => <MenuItem key={user.handle} icon={<UserAvatar src={user.avatarUrl} />} text={user.name || user.handle} label={user.handle}
                 onClick={() => openResult({ kind: 'user', id: user.id })} />)}
               {matchingPosts.length > 0 && <MenuDivider title="Posts" />}
-              {matchingPosts.map((post) => <MenuItem key={post.id} icon={post.gif || post.imageIds.length ? 'media' : post.voiceUrl ? 'volume-up' : 'document'}
-                text={post.content || post.gif?.title || (post.imageIds.length ? 'Image attachment' : post.voiceUrl ? 'Voice message' : post.kind)} label={post.author}
+              {matchingPosts.map((post) => <MenuItem key={post.id} icon={post.gif || post.imageIds.length ? 'media' : post.voiceUrl ? (post.voiceKind === 'audio' ? 'music' : 'volume-up') : 'document'}
+                text={post.content || post.gif?.title || (post.imageIds.length ? 'Image attachment' : post.voiceUrl ? voiceLabel(post) : post.kind)} label={post.author}
                 onClick={() => openResult({ kind: 'post', id: post.id })} />)}
               {result.loading && <li className="admin-search-status"><LoadingStatus label="Searching…" /></li>}
               {result.error && <>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useHistoryPage } from './useHistoryPage'
 import { Button, ButtonGroup, Callout, Card, Classes, H2, HTMLTable, NonIdealState, Tag } from '@blueprintjs/core'
-import { AdminAccessError, adminRequest, postList } from './adminApi'
+import { AdminAccessError, adminRequest, postList, voiceLabel } from './adminApi'
 import { LoadingRows, LoadingStatus } from './LoadingState'
 import PostPreview, { PostVoice } from './PostPreview'
 
@@ -48,9 +48,9 @@ export default function UserPosts({ userId, onOpenPost, onAccessLost }: {
             <thead><tr><th scope="col">Content</th><th scope="col">Type</th><th scope="col">Published</th></tr></thead>
             <tbody>{result.posts.map(post => <tr key={post.id}>
               <td><Button variant="minimal" alignText="left" onClick={() => onOpenPost(post.id)}>
-                <PostPreview content={post.content} gif={post.gif} voiceUrl={post.voiceUrl} imageIds={post.imageIds} />
+                <PostPreview content={post.content} gif={post.gif} voiceUrl={post.voiceUrl} voiceLabel={voiceLabel(post)} imageIds={post.imageIds} />
               </Button>
-              {post.voiceUrl && <PostVoice url={post.voiceUrl} compact />}</td>
+              {post.voiceUrl && <PostVoice url={post.voiceUrl} label={voiceLabel(post)} compact />}</td>
               <td><Tag minimal intent={post.kind === 'Reply' ? 'primary' : 'none'}>{post.kind}</Tag></td>
               <td className={Classes.TEXT_MUTED}><time dateTime={post.time}>{new Date(post.time).toLocaleString()}</time></td>
             </tr>)}</tbody>
