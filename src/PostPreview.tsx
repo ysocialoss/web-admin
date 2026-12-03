@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Callout, Icon, NonIdealState } from '@blueprintjs/core'
-import type { AdminPostGif } from './adminApi'
+import type { AdminPostGif, AdminPostSong } from './adminApi'
 
 export function PostGif({ gif, compact = false }: { gif: NonNullable<AdminPostGif>; compact?: boolean }) {
   const [failedUrl, setFailedUrl] = useState<string>()
@@ -11,6 +11,18 @@ export function PostGif({ gif, compact = false }: { gif: NonNullable<AdminPostGi
   return <img src={gif.url} alt={gif.title || 'GIF'} referrerPolicy="no-referrer" decoding="async"
     loading={compact ? 'lazy' : undefined} className={compact ? 'admin-gif-thumbnail' : 'admin-post-media'}
     onError={() => setFailedUrl(gif.url)} />
+}
+
+export function PostSong({ song, compact = false }: { song: NonNullable<AdminPostSong>; compact?: boolean }) {
+  const [failed, setFailed] = useState(false)
+  const cover = song.coverMd5 && !failed
+    ? <img src={`/api/songs/covers/${song.coverMd5}?size=${compact ? 56 : 120}`} alt="" decoding="async" loading="lazy"
+        className={compact ? 'admin-gif-thumbnail' : 'admin-post-media'} onError={() => setFailed(true)} />
+    : <span className="admin-gif-thumbnail admin-gif-placeholder" aria-hidden="true"><Icon icon="music" /></span>
+  return <span className="admin-post-preview">
+    {cover}
+    <span className="admin-content-excerpt">{song.title} by {song.artist}</span>
+  </span>
 }
 
 export function PostVoice({ url, label = 'Voice message', compact = false }: { url: string; label?: string; compact?: boolean }) {
@@ -32,10 +44,11 @@ export function PostImage({ url, alt, compact = false }: { url: string; alt: str
     onError={() => setFailed(true)} />
 }
 
-export default function PostPreview({ content, gif, voiceUrl, voiceLabel = 'Voice message', imageIds }: {
-  content: string; gif: AdminPostGif; voiceUrl: string | null; voiceLabel?: string; imageIds: string[]
+export default function PostPreview({ content, gif, song = null, voiceUrl, voiceLabel = 'Voice message', imageIds }: {
+  content: string; gif: AdminPostGif; song?: AdminPostSong; voiceUrl: string | null; voiceLabel?: string; imageIds: string[]
 }) {
   const imageId = imageIds[0]
+  if (!gif && !imageId && song && !content) return <PostSong song={song} compact />
   if (!gif && !imageId) return <span className="admin-content-excerpt">{content || (voiceUrl ? voiceLabel : 'Open media post')}</span>
   return <span className="admin-post-preview">
     {imageId ? <PostImage key={imageId} url={`/api/admin/post-images/${imageId}`} alt="" compact /> : gif && <PostGif gif={gif} compact />}

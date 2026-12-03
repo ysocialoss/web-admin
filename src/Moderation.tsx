@@ -10,7 +10,7 @@ import { UserBadgesDialog } from './UserBadgesDialog'
 import { UserInvitesDialog } from './UserInvitesDialog'
 import { CnsStatusNotice } from './CnsStatus'
 import UserPosts from './UserPosts'
-import { PostGif, PostVoice } from './PostPreview'
+import { PostGif, PostSong, PostVoice } from './PostPreview'
 import PostImageAttachments from './PostImageAttachments'
 import PostTextEditor from './PostTextEditor'
 import { requestGround } from './ground'
@@ -122,6 +122,7 @@ export default function Moderation({ onAccessLost, pathname, onNavigate, onOpenP
           {target.content && <Text className="overview-details">{target.content}</Text>}
           {target.canRemove && <Button variant="minimal" icon="edit" onClick={() => setEditingPostId(target.id)}>Edit text</Button>}
           {target.gif && <PostGif gif={target.gif} />}
+          {target.song && <PostSong song={target.song} />}
           <PostImageAttachments key={target.id} postId={target.id} imageIds={target.imageIds} canEdit={target.canRemove}
             onAccessLost={onAccessLost} onSaved={message => {
               setNotice(message)
