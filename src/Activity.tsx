@@ -28,7 +28,7 @@ const actionLabels: Record<string, string> = {
   changeName: 'Changed display name', changeBio: 'Changed bio', changePronouns: 'Changed pronouns',
   changeRole: 'Changed role', addBadge: 'Added badge', removeBadge: 'Removed badge',
   removePost: 'Removed content', hidePost: 'Hid content', unhidePost: 'Restored visibility',
-  editPostText: 'Edited post text', removeGif: 'Removed GIF', removeVoice: 'Removed voice message or audio',
+  editPostText: 'Edited post text', removeGif: 'Removed GIF', removeVoice: 'Removed voice message or audio', removeSong: 'Removed song',
   addImage: 'Added image', replaceImage: 'Replaced image', removeImage: 'Removed image', removeImages: 'Removed images',
   removeImageFlag: 'Removed image flag', clearAttachments: 'Cleared attachments', approveUser: 'Approved account', setInviteAllowance: 'Changed invite allowance',
   banUser: 'Banned account', unbanUser: 'Unbanned account', removeUser: 'Removed account',
@@ -36,7 +36,7 @@ const actionLabels: Record<string, string> = {
 const label = (action: string) => actionLabels[action] ?? action
 const destructive = new Set(['removePost', 'removeImageFlag', 'banUser', 'removeUser'])
 const intentFor = (action: string): Intent => destructive.has(action) ? 'danger' : ['approveUser', 'unbanUser', 'unhidePost'].includes(action) ? 'success' : 'primary'
-const postActions = new Set(['hidePost', 'unhidePost', 'editPostText', 'removeGif', 'removeVoice', 'addImage', 'replaceImage', 'removeImage', 'removeImages', 'clearAttachments'])
+const postActions = new Set(['hidePost', 'unhidePost', 'editPostText', 'removeGif', 'removeVoice', 'removeSong', 'addImage', 'replaceImage', 'removeImage', 'removeImages', 'clearAttachments'])
 
 type Filters = { q: string; actions: string[]; actor: string; target: string; from: string; to: string; sort: 'newest' | 'oldest'; size: number }
 const defaults: Filters = { q: '', actions: [], actor: '', target: '', from: '', to: '', sort: 'newest', size: 25 }
