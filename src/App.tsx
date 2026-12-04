@@ -2,7 +2,7 @@ import { moderationPath } from './moderationRoutes'
 import { useAdminOverview, useOpenReportCount, voiceLabel } from './adminApi'
 import { AdminConnection } from './AdminConnection'
 import { useAdminSession } from './useAdminSession'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import {
   Alignment,
   Button,
@@ -25,6 +25,8 @@ import ContentReview from './ContentReview'
 import Activity from './Activity'
 import System from './System'
 import Flags from './Flags'
+import Features from './Features'
+import { featurePages } from './featurePages'
 import Reports from './Reports'
 import Waitlist from './Waitlist'
 import Changelog from './Changelog'
@@ -44,6 +46,7 @@ const sections = [
   { id: 'contact', title: 'Contact messages', icon: 'envelope', path: '/contact' },
   { id: 'users', title: 'Users', icon: 'people', path: '/users' },
   { id: 'waitlist', title: 'Waitlist', icon: 'time', path: '/waitlist' },
+  { id: 'features', title: 'Features', icon: 'cog', path: '/features' },
   { id: 'changelog', title: 'Changelog', icon: 'git-commit', path: '/changelog' },
   { id: 'activity', title: 'Activity history', icon: 'history', path: '/activity' },
   { id: 'system', title: 'System status', icon: 'pulse', path: '/system' },
@@ -185,14 +188,30 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
       <div className="admin-workspace">
       <nav className="admin-sidebar" aria-label="Moderation workspace">
         <Menu>
-          {sections.map(section => <MenuItem key={section.id} icon={section.icon} text={section.title}
-            label={section.id === 'reports' && openReports ? String(openReports) : undefined}
-            active={activeNav === section.id} aria-current={activeNav === section.id ? 'page' : undefined}
-            href={section.path} onClick={event => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-              event.preventDefault()
-              navigate(section.path)
-            }} />)}
+          {sections.map(section => {
+            const current = activeNav === section.id && !(section.id === 'features' && pathname.split('/')[2])
+            return <Fragment key={section.id}>
+              <MenuItem icon={section.icon} text={section.title}
+                label={section.id === 'reports' && openReports ? String(openReports) : undefined}
+                active={current} aria-current={current ? 'page' : undefined}
+                href={section.path} onClick={event => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                  event.preventDefault()
+                  navigate(section.path)
+                }} />
+              {section.id === 'features' && featurePages.map(page => {
+                const path = '/features/' + page.id
+                const open = activeNav === 'features' && pathname.split('/')[2] === page.id
+                return <MenuItem key={page.id} className="admin-subnav-item" icon={page.icon} text={page.title}
+                  active={open} aria-current={open ? 'page' : undefined}
+                  href={path} onClick={event => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                    event.preventDefault()
+                    navigate(path)
+                  }} />
+              })}
+            </Fragment>
+          })}
         </Menu>
       </nav>
       <main className="admin-main">
@@ -212,6 +231,7 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
         {activeSection.id === 'appeals' && <Appeals onAccessLost={onAccessLost} onOpenUser={id => navigate('/moderation/user/' + id)} />}
         {activeSection.id === 'safety' && <Safety onAccessLost={onAccessLost} />}
         {activeSection.id === 'contact' && <Contact onAccessLost={onAccessLost} />}
+        {activeSection.id === 'features' && <Features pathname={pathname} onNavigate={navigate} onAccessLost={onAccessLost} />}
         {activeSection.id === 'flags' && <Flags onAccessLost={onAccessLost} onOpenUser={id => navigate('/moderation/user/' + id)} />}
         {activeSection.id === 'system' && <System onAccessLost={onAccessLost} />}
         {activeSection.id === 'changelog' && <Changelog onAccessLost={onAccessLost} />}
