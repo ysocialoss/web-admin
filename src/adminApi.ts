@@ -106,6 +106,29 @@ export async function setInviteAllowance(id: string, allowance: number | null) {
   })
 }
 
+export const featureList = z.object({
+  features: z.array(z.object({ id: z.string(), title: z.string(), description: z.string() })),
+})
+
+export const inviteDefault = z.object({
+  allowance: z.number().int(),
+  standard: z.number().int(),
+  changed: z.boolean(),
+  customUsers: z.number().int(),
+  followingUsers: z.number().int(),
+  canEdit: z.boolean(),
+})
+export type InviteDefault = z.infer<typeof inviteDefault>
+
+export async function setInviteDefault(allowance: number | null) {
+  const result = await adminRequest('/api/admin/features/invites', undefined, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ allowance }),
+  })
+  return inviteDefault.parse(result)
+}
+
 export async function updateUserProfiles(ids: string[], action: BulkProfileAction, value: string) {
   const result = await adminRequest('/api/admin/users/profiles', undefined, {
     method: 'PATCH',
