@@ -22,7 +22,7 @@ const statusIntent: Record<ReportRow['status'], Intent> = { open: 'warning', res
 const targetLabels = { post: 'Post', user: 'Profile', message: 'Message' }
 
 function snapshotExcerpt(snapshot: ReportSnapshot) {
-  if (snapshot.type === 'post') return snapshot.content || (snapshot.imageIds.length ? 'Image attachment' : snapshot.gifUrl ? 'GIF' : snapshot.hasVoice ? 'Voice message' : snapshot.pollTitle ?? snapshot.kind)
+  if (snapshot.type === 'post') return snapshot.content || (snapshot.imageIds.length ? 'Image attachment' : snapshot.gifUrl ? 'GIF' : snapshot.songTitle ? `Song: ${snapshot.songTitle}` : snapshot.hasVoice ? 'Voice message' : snapshot.pollTitle ?? snapshot.kind)
   if (snapshot.type === 'user') return [snapshot.displayName, snapshot.bio].filter(Boolean).join(' · ') || '@' + snapshot.handle
   return snapshot.messages.find(message => message.reported)?.text || 'Message'
 }
@@ -183,6 +183,7 @@ function SnapshotView({ report, onOpenUser, onOpenPost }: {
     {report.target.exists && snapshot.imageIds.map((imageId, index) =>
       <PostImage key={imageId} url={`/api/admin/post-images/${imageId}`} alt={`Attached image ${index + 1}`} />)}
     {!report.target.exists && snapshot.imageIds.length > 0 && <Callout icon="media">{snapshot.imageIds.length} image attachment(s), no longer available.</Callout>}
+    {snapshot.songTitle && <Callout icon="music">Song attached: {snapshot.songTitle}</Callout>}
     {snapshot.hasVoice && <Callout icon="volume-up">Voice message attached.</Callout>}
     {snapshot.pollTitle && <Callout icon="chart" title="Poll">{snapshot.pollTitle}</Callout>}
     <div className="admin-report-links">

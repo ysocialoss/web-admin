@@ -168,6 +168,9 @@ const post = z.object({
     url: z.url({ protocol: /^https?$/ }).or(z.literal('/easter-egg.gif')),
     title: z.string(),
   }).nullable().default(null),
+  song: z.object({
+    id: z.number(), title: z.string(), artist: z.string(), coverMd5: z.string().nullable(),
+  }).nullable().default(null),
   imageIds: z.array(z.uuid()).default([]),
   voiceUrl: z.string().startsWith('/api/voices/').nullable().default(null),
   // "audio" is an uploaded MP3/WAV/FLAC file (served as Ogg/Opus); "voice" a recording.
@@ -177,6 +180,7 @@ const post = z.object({
   hiddenAt: z.iso.datetime().nullable().default(null),
 })
 export type AdminPostGif = z.infer<typeof post>['gif']
+export type AdminPostSong = z.infer<typeof post>['song']
 /** How a post's voice attachment is named in lists: "Voice message" or the uploaded file's name. */
 export function voiceLabel(post: { voiceKind: 'voice' | 'audio' | null; voiceName: string | null }) {
   return post.voiceKind === 'audio' ? `Audio: ${post.voiceName || 'untitled'}` : 'Voice message'
@@ -378,7 +382,7 @@ const reportSnapshot = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('post'), kind: z.enum(['Post', 'Reply', 'Quote']), authorHandle: z.string(), authorName: z.string(),
     content: z.string(), parentId: z.uuid().nullable(), quotedPostId: z.uuid().nullable(),
-    gifUrl: z.string().nullable(), imageIds: z.array(z.uuid()), hasVoice: z.boolean(), pollTitle: z.string().nullable(), createdAt: z.string(),
+    gifUrl: z.string().nullable(), songTitle: z.string().nullable().default(null), imageIds: z.array(z.uuid()), hasVoice: z.boolean(), pollTitle: z.string().nullable(), createdAt: z.string(),
   }),
   z.object({
     type: z.literal('user'), handle: z.string(), displayName: z.string(), bio: z.string(), pronouns: z.string(),

@@ -12,8 +12,8 @@ const periodFilter = z.enum(['all', '1d', '7d', '30d']).catch('all')
 const sortFilter = z.enum(['newest', 'oldest', 'author_asc', 'author_desc']).catch('newest')
 const defaultFilters = { q: '', author: '', period: periodFilter.parse(undefined), sort: sortFilter.parse(undefined) }
 type PostRow = z.infer<typeof postList>['posts'][number]
-type PostChange = { post: PostRow; kind: 'visibility' | 'post' | 'gif' | 'voice' | 'images' | 'all' }
-const attachmentLabels = { gif: 'GIF', voice: 'voice message', images: 'images' }
+type PostChange = { post: PostRow; kind: 'visibility' | 'post' | 'gif' | 'voice' | 'song' | 'images' | 'all' }
+const attachmentLabels = { gif: 'GIF', voice: 'voice message', song: 'song', images: 'images' }
 const attachmentLabel = (post: PostRow, kind: keyof typeof attachmentLabels) =>
   kind === 'voice' && post.voiceKind === 'audio' ? 'audio' : attachmentLabels[kind]
 
@@ -123,8 +123,9 @@ export default function ContentReview({ type, onType, onOpenPost, onOpenUser, on
     if (!permissions.canModerate) return actions
     if (post.gif) actions.push(changeAction('gif'))
     if (post.voiceUrl) actions.push(changeAction('voice'))
+    if (post.song) actions.push(changeAction('song'))
     if (post.imageIds.length) actions.push(changeAction('images'))
-    if (post.gif || post.voiceUrl || post.imageIds.length || post.hasPoll) actions.push(changeAction('all'))
+    if (post.gif || post.voiceUrl || post.song || post.imageIds.length || post.hasPoll) actions.push(changeAction('all'))
     actions.push(changeAction('post'))
     return actions
   }
@@ -142,7 +143,7 @@ export default function ContentReview({ type, onType, onOpenPost, onOpenUser, on
       setFeedback({ intent: 'success', text: kind === 'visibility' ? post.kind + (post.hiddenAt ? ' unhidden.' : ' hidden.')
         : kind === 'post' ? post.kind + ' deleted.'
         : kind === 'all' ? 'Attachments cleared.' : kind === 'images' ? 'Images removed.'
-          : kind === 'gif' ? 'GIF removed.' : 'Voice message removed.' })
+          : kind === 'gif' ? 'GIF removed.' : kind === 'song' ? 'Song removed.' : 'Voice message removed.' })
       load(kind === 'post' && result?.posts.length === 1 && page > 1 ? page - 1 : page)
     } catch (cause) {
       if (cause instanceof AdminAccessError) onAccessLost()
@@ -207,9 +208,9 @@ export default function ContentReview({ type, onType, onOpenPost, onOpenUser, on
           <HTMLTable striped className="overview-table admin-content-table">
             <thead><tr><th scope="col">Content</th><th scope="col">Author</th><th scope="col">Type</th><th scope="col">Published</th></tr></thead>
             <tbody>{result.posts.map(post => <tr key={post.id}>
-              <td><ContentMenu label={post.content || post.gif?.title || (post.imageIds.length ? 'Image attachment' : post.voiceUrl ? voiceLabel(post) : 'Open media post')}
+              <td><ContentMenu label={post.content || post.gif?.title || (post.imageIds.length ? 'Image attachment' : post.song ? `${post.song.title} by ${post.song.artist}` : post.voiceUrl ? voiceLabel(post) : 'Open media post')}
                 onActivate={() => onOpenPost(post.id)} actions={postActions(post, result)}>
-                <PostPreview content={post.content} gif={post.gif} voiceUrl={post.voiceUrl} voiceLabel={voiceLabel(post)} imageIds={post.imageIds} />
+                <PostPreview content={post.content} gif={post.gif} song={post.song} voiceUrl={post.voiceUrl} voiceLabel={voiceLabel(post)} imageIds={post.imageIds} />
               </ContentMenu>
               {post.voiceUrl && <PostVoice url={post.voiceUrl} label={voiceLabel(post)} compact />}</td>
               <td><ContentMenu label={post.author} actions={[
