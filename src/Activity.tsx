@@ -32,10 +32,13 @@ const actionLabels: Record<string, string> = {
   addImage: 'Added image', replaceImage: 'Replaced image', removeImage: 'Removed image', removeImages: 'Removed images',
   removeImageFlag: 'Removed image flag', clearAttachments: 'Cleared attachments', approveUser: 'Approved account', setInviteAllowance: 'Changed invite allowance',
   setDefaultInviteAllowance: 'Changed default invite allowance',
+  createEvent: 'Created event', updateEvent: 'Updated event', deleteEvent: 'Deleted event',
+  setEventStages: 'Changed event stages', setEventStageOverride: 'Changed event stage override',
+  reviewEventSubmission: 'Reviewed event entry', publishEventResults: 'Published event results', unpublishEventResults: 'Unpublished event results',
   banUser: 'Banned account', unbanUser: 'Unbanned account', removeUser: 'Removed account',
 }
 const label = (action: string) => actionLabels[action] ?? action
-const destructive = new Set(['removePost', 'removeImageFlag', 'banUser', 'removeUser'])
+const destructive = new Set(['removePost', 'removeImageFlag', 'banUser', 'removeUser', 'deleteEvent'])
 const intentFor = (action: string): Intent => destructive.has(action) ? 'danger' : ['approveUser', 'unbanUser', 'unhidePost'].includes(action) ? 'success' : 'primary'
 const postActions = new Set(['hidePost', 'unhidePost', 'editPostText', 'removeGif', 'removeVoice', 'removeSong', 'addImage', 'replaceImage', 'removeImage', 'removeImages', 'clearAttachments'])
 
