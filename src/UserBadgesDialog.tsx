@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Callout, Dialog, DialogBody, DialogFooter, Tag } from '@blueprintjs/core'
+import { Button, Callout, Dialog, DialogBody, DialogFooter, FormGroup, InputGroup, Tag } from '@blueprintjs/core'
 import { AdminAccessError, AdminRoleRequiredError, updateUserBadges } from './adminApi'
 import type { BadgeChange, ManagedUser, UserBadge } from './adminApi'
 import { BadgePreview } from './BadgePreview'
@@ -16,6 +16,7 @@ export function UserBadgesDialog({ user, onClose, onSaved, onAccessLost }: {
   const { presets, loadError } = useBadgePresets(onAccessLost)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
+  const [winnerTooltip, setWinnerTooltip] = useState('')
   const assigned = new Set(user.badges.map(badge => badge.key))
 
   async function save(change: BadgeChange) {
@@ -66,11 +67,15 @@ export function UserBadgesDialog({ user, onClose, onSaved, onAccessLost }: {
           </span>
           <Button type="button" small icon="add" disabled={saving || assigned.has(preset.key)}
             aria-label={`Add badge: ${preset.label}`}
-            onClick={() => void save({ action: 'add', key: preset.key })}>
+            onClick={() => void save({ action: 'add', key: preset.key, tooltip: preset.key === 'event-winner' ? winnerTooltip.trim() || undefined : undefined })}>
             {assigned.has(preset.key) ? 'Added' : 'Add'}
           </Button>
         </li>)}
       </ul> : !loadError && <p role="status">Loading badges…</p>}
+      {!assigned.has('event-winner') && <FormGroup label="Event Winner tooltip" labelFor="winner-tooltip" helperText="Shown when someone hovers the badge. Leave empty for the default.">
+        <InputGroup id="winner-tooltip" value={winnerTooltip} maxLength={80} placeholder="Won the logo contest" disabled={saving}
+          onChange={event => setWinnerTooltip(event.currentTarget.value)} />
+      </FormGroup>}
       {(loadError || saveError) && <Callout intent="danger" role="alert">{saveError || loadError}</Callout>}
     </DialogBody>
     <DialogFooter actions={<Button type="button" disabled={saving} onClick={onClose}>Done</Button>} />

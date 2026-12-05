@@ -28,7 +28,7 @@ export default function Features({ pathname, onNavigate, onAccessLost }: {
     return () => controller.abort()
   }, [selected, onAccessLost])
 
-  if (selected) return <selected.Page key={selected.id} onAccessLost={onAccessLost} />
+  if (selected) return <selected.Page key={selected.id} onAccessLost={onAccessLost} pathname={pathname} onNavigate={onNavigate} />
 
   return <section className="overview" aria-labelledby="features-heading">
     <header className="overview-heading"><H1 id="features-heading">Features</H1></header>

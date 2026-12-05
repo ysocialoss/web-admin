@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Callout, Dialog, DialogBody, DialogFooter, Tag } from '@blueprintjs/core'
+import { Button, Callout, Dialog, DialogBody, DialogFooter, FormGroup, InputGroup, Tag } from '@blueprintjs/core'
 import { AdminAccessError, AdminRoleRequiredError, updateUsersBadges } from './adminApi'
 import type { BadgeKey } from './adminApi'
 import { BadgePreview } from './BadgePreview'
@@ -18,6 +18,7 @@ export function BulkBadgeDialog({ ids, onClose, onSaved, onAccessLost }: {
   const [key, setKey] = useState<BadgeKey | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [tooltip, setTooltip] = useState('')
   const target = `${ids.length} selected ${ids.length === 1 ? 'user' : 'users'}`
 
   async function submit() {
@@ -25,7 +26,7 @@ export function BulkBadgeDialog({ ids, onClose, onSaved, onAccessLost }: {
     setSaving(true)
     setError('')
     try {
-      onSaved(await updateUsersBadges(ids, action, key), action)
+      onSaved(await updateUsersBadges(ids, action, key, action === 'add' && key === 'event-winner' ? tooltip.trim() || undefined : undefined), action)
     } catch (cause) {
       if (cause instanceof AdminAccessError) onAccessLost()
       else if (cause instanceof AdminRoleRequiredError) setError('Only admins can manage badges.')
@@ -58,6 +59,10 @@ export function BulkBadgeDialog({ ids, onClose, onSaved, onAccessLost }: {
             </label>
           </li>)}
         </ul> : !loadError && <p role="status">Loading badges…</p>}
+        {action === 'add' && key === 'event-winner' && <FormGroup label="Event Winner tooltip" labelFor="bulk-winner-tooltip" helperText="Shown when someone hovers the badge. Leave empty for the default.">
+          <InputGroup id="bulk-winner-tooltip" value={tooltip} maxLength={80} placeholder="Won the logo contest" disabled={saving}
+            onChange={event => setTooltip(event.currentTarget.value)} />
+        </FormGroup>}
         {(loadError || error) && <Callout intent="danger" role="alert">{error || loadError}</Callout>}
       </DialogBody>
       <DialogFooter actions={<>
