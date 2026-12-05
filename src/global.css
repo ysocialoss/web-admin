@@ -52,6 +52,17 @@ html {
   border-radius: 6px;
 }
 
+.admin-sidebar .admin-subnav-item {
+  margin-inline-start: 16px;
+  min-height: 32px;
+}
+
+.admin-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
 .admin-sidebar .bp6-menu-item[aria-current="page"] {
   background: var(--bp-surface-background-color-default-active);
   color: var(--bp-typography-color-default-rest);

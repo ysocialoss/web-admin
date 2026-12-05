@@ -3,6 +3,7 @@ import { Alert, Button, Callout, Dialog, DialogBody, DialogFooter, FormGroup, HT
 import { AdminAccessError, moderateAccount, replaceUserProfileImage, updateUserProfile, updateUserProfiles } from './adminApi'
 import type { AccountAction, BulkProfileAction, ManagedUser, ProfileChange } from './adminApi'
 import { PronounsField } from './PronounsField'
+import { displayNameProblem } from './displayName'
 import { GroundFields } from './GroundDialog'
 import { emptyGround, groundReady, requestGround, type Ground } from './ground'
 
@@ -227,7 +228,9 @@ function ProfileActionDialog({ action, initialValue, target, bulk = false, onClo
   const bio = action === 'changeBio'
   const pronouns = action === 'changePronouns'
   const editing = username || bio || pronouns || action === 'changeName'
+  const nameProblem = action === 'changeName' && value.trim() !== initialValue ? displayNameProblem(value) : ''
   const valid = username ? /^[a-z0-9_]{3,32}$/.test(value)
+    : action === 'changeName' ? displayNameProblem(value) === ''
     : pronouns ? value.length <= 80
     : value.trim().length > 0 && (!bio || value.length <= 160)
   const unchanged = value.trim() === initialValue
@@ -255,7 +258,8 @@ function ProfileActionDialog({ action, initialValue, target, bulk = false, onClo
           label={username ? 'Username' : bio ? 'Bio' : 'Display name'}
           labelFor="admin-profile-value"
           helperText={username ? 'Use 3 to 32 lowercase letters, numbers, or underscores.'
-            : bio ? `${value.length} / 160` : undefined}
+            : bio ? `${value.length} / 160` : nameProblem || undefined}
+          intent={nameProblem ? 'danger' : 'none'}
         >
           {bio
             ? <TextArea id="admin-profile-value" fill rows={4} value={value} disabled={saving} maxLength={160}
