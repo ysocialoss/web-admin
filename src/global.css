@@ -397,3 +397,204 @@ html {
   align-items: center;
   gap: 8px;
 }
+
+.admin-event-form {
+  display: grid;
+  gap: 16px;
+  max-width: 960px;
+}
+
+.admin-event-form > .bp6-card {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-event-images,
+.admin-event-settings,
+.admin-event-stage-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.admin-event-image {
+  display: block;
+  max-width: 240px;
+  max-height: 140px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.admin-event-crops {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.admin-event-crop {
+  margin: 0;
+}
+
+.admin-event-crop-frame {
+  height: 90px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.admin-event-crop-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-event-crop figcaption {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.admin-event-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-event-answers {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.admin-event-answers dt {
+  font-weight: 600;
+}
+
+.admin-event-answers dd {
+  margin: 0;
+}
+
+.admin-event-entry-image {
+  display: block;
+  max-width: 320px;
+  max-height: 240px;
+  height: auto;
+  border-radius: 4px;
+}
+
+.admin-event-entry-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-slug-prefix {
+  padding: 0 4px 0 10px;
+  line-height: 30px;
+  opacity: 0.7;
+}
+
+.admin-markdown-editor .bp6-tab-list {
+  margin-bottom: 4px;
+}
+
+.admin-markdown-toolbar {
+  margin-bottom: 4px;
+}
+
+.admin-markdown-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical;
+}
+
+.admin-markdown-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.admin-markdown-preview {
+  min-height: 120px;
+  padding: 8px 12px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 3px;
+}
+
+.admin-markdown {
+  overflow-wrap: anywhere;
+}
+
+.admin-markdown img {
+  max-width: 100%;
+  height: auto;
+}
+
+.admin-markdown pre {
+  overflow-x: auto;
+}
+
+.admin-markdown table {
+  border-collapse: collapse;
+}
+
+.admin-markdown th,
+.admin-markdown td {
+  padding: 4px 8px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.admin-cropper {
+  width: min(760px, calc(100vw - 32px));
+}
+
+.admin-cropper-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.admin-cropper-block {
+  max-width: 100%;
+}
+
+.admin-cropper-title {
+  margin-bottom: 6px;
+}
+
+.admin-cropper-frame {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.2);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.admin-cropper-frame:active {
+  cursor: grabbing;
+}
+
+.admin-cropper-frame img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+}
+
+.admin-cropper-zoom {
+  padding: 8px 8px 0;
+}
+
+.admin-cropper-error {
+  margin-top: 12px;
+  color: #cd4246;
+}
