@@ -65,7 +65,7 @@ export async function loadPronounRecommendations(signal: AbortSignal) {
 export type BulkProfileAction = 'changeName' | 'changeBio'
 export type AccountAction = 'ban' | 'unban' | 'remove'
 export type BadgeChange =
-  | { action: 'add'; key: BadgeKey }
+  | { action: 'add'; key: BadgeKey; tooltip?: string }
   | { action: 'remove'; id: string }
 
 export async function loadBadgeOptions(signal: AbortSignal) {
@@ -81,11 +81,11 @@ export async function updateUserBadges(id: string, change: BadgeChange) {
   return z.object({ badges: z.array(badge) }).parse(result).badges
 }
 
-export async function updateUsersBadges(ids: string[], action: 'add' | 'remove', key: BadgeKey) {
+export async function updateUsersBadges(ids: string[], action: 'add' | 'remove', key: BadgeKey, tooltip?: string) {
   const result = await adminRequest('/api/admin/users/badges', undefined, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ids, action, key }),
+    body: JSON.stringify({ ids, action, key, tooltip }),
   })
   return z.object({ users: z.array(z.object({ id: z.uuid(), badges: z.array(badge) })), skipped: z.number().int() }).parse(result)
 }

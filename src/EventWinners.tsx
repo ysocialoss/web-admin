@@ -30,6 +30,7 @@ export default function EventWinners({ detail, onChange, onDirty, onAccessLost }
   const [saved, setSaved] = useState('')
   const [badge, setBadge] = useState(false)
   const [badgePlace, setBadgePlace] = useState(1)
+  const [badgeReason, setBadgeReason] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [revision, setRevision] = useState(0)
@@ -88,7 +89,7 @@ export default function EventWinners({ detail, onChange, onDirty, onAccessLost }
     setError('')
     try {
       const results = chosen.map(([submissionId, value]) => ({ submissionId, place: value.place ?? 1, note: value.note.trim() || null }))
-      const outcome = await publishWinners(id, results, badge ? badgePlace : null)
+      const outcome = await publishWinners(id, results, badge ? badgePlace : null, badge ? badgeReason.trim() || null : null)
       setNotice(`Results published.${outcome.skippedBadges ? ` ${outcome.skippedBadges} winner${outcome.skippedBadges === 1 ? '' : 's'} could not get the badge because they already have it or have no free badge slot.` : ''}`)
       await refresh()
     } catch (cause) {
@@ -154,6 +155,10 @@ export default function EventWinners({ detail, onChange, onDirty, onAccessLost }
         {badge && <FormGroup label="Highest placement that gets the badge" labelFor="badge-place">
           <NumericInput id="badge-place" min={1} max={100} value={badgePlace} disabled={busy}
             onValueChange={value => setBadgePlace(Number.isFinite(value) ? Math.max(1, Math.min(100, Math.round(value))) : 1)} />
+        </FormGroup>}
+        {badge && <FormGroup label="Badge tooltip" labelFor="badge-reason" helperText="Shown when someone hovers the badge. Leave empty for the default, Won a community event.">
+          <InputGroup id="badge-reason" value={badgeReason} maxLength={80} placeholder="Won the logo contest" disabled={busy}
+            onChange={e => setBadgeReason(e.currentTarget.value)} />
         </FormGroup>}
       </Card>}
       {notice && <Callout intent="success" icon="tick" role="status">{notice}</Callout>}

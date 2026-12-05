@@ -297,8 +297,8 @@ export async function loadWinners(id: string, signal: AbortSignal) {
 
 export type WinnerInput = { submissionId: string; place: number; note: string | null }
 
-export async function publishWinners(id: string, results: WinnerInput[], badgeMaxPlace: number | null) {
-  return published.parse(await send(`/${id}/winners`, 'POST', { results, badgeMaxPlace }))
+export async function publishWinners(id: string, results: WinnerInput[], badgeMaxPlace: number | null, badgeReason: string | null) {
+  return published.parse(await send(`/${id}/winners`, 'POST', { results, badgeMaxPlace, badgeReason }))
 }
 
 export async function unpublishWinners(id: string) {
