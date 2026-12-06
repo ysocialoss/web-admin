@@ -1,10 +1,10 @@
 import { moderationPath } from './moderationRoutes'
 import { useAdminOverview, voiceLabel } from './adminApi'
 import { useQueueCounts } from './useQueueCounts'
-import { featureNav, sectionIdForPath } from './navigation'
+import { activeNavId, sectionIdForPath, visibleGroups } from './navigation'
 import { AdminConnection } from './AdminConnection'
 import { useAdminSession } from './useAdminSession'
-import { Fragment, Suspense, startTransition, useEffect, useRef, useState } from 'react'
+import { Suspense, startTransition, useEffect, useRef, useState } from 'react'
 import {
   Alignment,
   Button,
@@ -17,30 +17,14 @@ import {
   Navbar,
   PopoverNext,
 } from '@blueprintjs/core'
-import type { IconName } from '@blueprintjs/icons'
 import Overview, { OverviewLoading } from './Overview'
 import UserAvatar from './UserAvatar'
 import { LoadingRows, LoadingStatus } from './LoadingState'
 import PageBoundary from './PageBoundary'
+import Sidebar from './Sidebar'
 import { Pages, ensureSection, prefetchIdle, prefetchSection } from './pages'
 import GroundDialogHost from './GroundDialog'
 import type { ModerationTarget } from './Moderation'
-
-const sections = [
-  { id: 'overview', title: 'Overview', icon: 'dashboard', path: '/' },
-  { id: 'reports', title: 'Reports', icon: 'warning-sign', path: '/reports' },
-  { id: 'moderation', title: 'Content review', icon: 'shield', path: '/moderation' },
-  { id: 'appeals', title: 'Appeals', icon: 'take-action', path: '/appeals' },
-  { id: 'flags', title: 'Flags', icon: 'flag', path: '/flags' },
-  { id: 'safety', title: 'Safety incidents', icon: 'shield', path: '/safety' },
-  { id: 'contact', title: 'Contact messages', icon: 'envelope', path: '/contact' },
-  { id: 'users', title: 'Users', icon: 'people', path: '/users' },
-  { id: 'waitlist', title: 'Waitlist', icon: 'time', path: '/waitlist' },
-  { id: 'features', title: 'Features', icon: 'cog', path: '/features' },
-  { id: 'changelog', title: 'Changelog', icon: 'git-commit', path: '/changelog' },
-  { id: 'activity', title: 'Activity history', icon: 'history', path: '/activity' },
-  { id: 'system', title: 'System status', icon: 'pulse', path: '/system' },
-] satisfies { id: string; title: string; icon: IconName; path: string }[]
 
 function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () => void; onAccessLost: () => void; signingOut: boolean }) {
   const [searchInput, setSearchInput] = useState('')
@@ -51,9 +35,18 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
   const [notice, setNotice] = useState('')
   const [reportRevision, setReportRevision] = useState(0)
   const queues = useQueueCounts(onAccessLost, reportRevision)
-  const activeSection = sections.find((section) => pathname.split('/')[1] === section.id) ?? sections[0]
-  const activeNav = /^\/moderation\/user\//i.test(pathname) ? 'users' : activeSection.id
-  const overview = useAdminOverview(activeSection.id === 'overview' ? null : '', onAccessLost)
+  const sectionId = sectionIdForPath(pathname)
+  const activeNav = activeNavId(pathname)
+  const groups = visibleGroups(queues.role)
+  const [navOpen, setNavOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('ysocial-admin-nav-collapsed') === '1'
+    } catch {
+      return false
+    }
+  })
+  const overview = useAdminOverview(sectionId === 'overview' ? null : '', onAccessLost)
   const result = useAdminOverview(search, onAccessLost)
   const { recentPosts, recentUsers } = result.data
   const contentType = /^\/moderation\/(post|reply)\/?$/.exec(pathname)?.[1] ?? 'all'
@@ -91,8 +84,26 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
     }
     show(path)
     setSearchOpen(false)
+    setNavOpen(false)
     setNotice('')
   }
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ysocial-admin-nav-collapsed', collapsed ? '1' : '0')
+    } catch {
+      return
+    }
+  }, [collapsed])
+
+  useEffect(() => {
+    if (!navOpen) return
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setNavOpen(false)
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [navOpen])
 
   useEffect(() => prefetchIdle(), [])
 
@@ -133,6 +144,9 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
       <GroundDialogHost />
       <Navbar className="admin-navbar" aria-label="Moderation toolbar">
         <Navbar.Group>
+          <Button className="admin-menu-toggle" variant="minimal" icon={navOpen ? 'cross' : 'menu'}
+            aria-label={navOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={navOpen} aria-controls="admin-nav"
+            onClick={() => setNavOpen(value => !value)} />
           <Navbar.Heading>
             <img src="/logo.png" width="85" height="32" alt="Ysocial" />
           </Navbar.Heading>
@@ -193,40 +207,14 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
           />
         </PopoverNext>
       </Navbar>
-      <div className="admin-workspace">
-      <nav className="admin-sidebar" aria-label="Moderation workspace">
-        <Menu>
-          {sections.map(section => {
-            const current = activeNav === section.id && !(section.id === 'features' && pathname.split('/')[2])
-            return <Fragment key={section.id}>
-              <MenuItem icon={section.icon} text={section.title}
-                label={section.id === 'reports' && queues.counts?.reports ? String(queues.counts.reports) : undefined}
-                active={current} aria-current={current ? 'page' : undefined}
-                onMouseEnter={() => prefetchSection(section.id)} onFocus={() => prefetchSection(section.id)} onTouchStart={() => prefetchSection(section.id)}
-                href={section.path} onClick={event => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-                  event.preventDefault()
-                  navigate(section.path)
-                }} />
-              {section.id === 'features' && featureNav.map(page => {
-                const path = '/features/' + page.id
-                const open = activeNav === 'features' && pathname.split('/')[2] === page.id
-                return <MenuItem key={page.id} className="admin-subnav-item" icon={page.icon} text={page.title}
-                  active={open} aria-current={open ? 'page' : undefined}
-                  href={path} onClick={event => {
-                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-                    event.preventDefault()
-                    navigate(path)
-                  }} />
-              })}
-            </Fragment>
-          })}
-        </Menu>
-      </nav>
+      <div className={'admin-workspace' + (collapsed ? ' is-collapsed' : '')}>
+      <Sidebar groups={groups} activeId={activeNav} pathname={pathname} counts={queues.counts} collapsed={collapsed} open={navOpen}
+        onNavigate={navigate} onIntent={prefetchSection} onToggleCollapsed={() => setCollapsed(value => !value)} />
+      {navOpen && <div className="admin-nav-backdrop" onClick={() => setNavOpen(false)} aria-hidden="true" />}
       <main className="admin-main" aria-busy={navigating}>
       <PageBoundary key={pathname}>
       <Suspense fallback={<section className="overview"><LoadingStatus label="Loading…" /><LoadingRows rows={5} /></section>}>
-        {activeSection.id === 'overview' && (overview.loading
+        {sectionId === 'overview' && (overview.loading
           ? <OverviewLoading />
           : overview.error
             ? <section className="overview">
@@ -234,21 +222,21 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
                 <Card><p role="alert">{overview.error}</p><Button onClick={overview.refresh}>Retry</Button></Card>
               </section>
             : <Overview data={overview.data} onOpenModeration={openResult} onNavigate={navigate} onRefresh={overview.refresh} onAccessLost={onAccessLost} />)}
-        {activeSection.id === 'users' && <Pages.Users onAccessLost={onAccessLost} onOpenUser={id => navigate('/moderation/user/' + id)} />}
-        {activeSection.id === 'waitlist' && <Pages.Waitlist onAccessLost={onAccessLost} onOpenUser={id => navigate('/moderation/user/' + id)} />}
-        {activeSection.id === 'reports' && <Pages.Reports pathname={pathname} onNavigate={navigate} onAccessLost={onAccessLost}
+        {sectionId === 'users' && <Pages.Users onAccessLost={onAccessLost} onOpenUser={id => navigate('/moderation/user/' + id)} />}
+        {sectionId === 'waitlist' && <Pages.Waitlist onAccessLost={onAccessLost} onOpenUser={id => navigate('/moderation/user/' + id)} />}
+        {sectionId === 'reports' && <Pages.Reports pathname={pathname} onNavigate={navigate} onAccessLost={onAccessLost}
           onChanged={() => setReportRevision(value => value + 1)}
           onOpenUser={id => navigate('/moderation/user/' + id, true)} onOpenPost={id => navigate('/moderation/post/' + id, true)} />}
-        {activeSection.id === 'appeals' && <Pages.Appeals onAccessLost={onAccessLost} onOpenUser={id => navigate('/moderation/user/' + id)} />}
-        {activeSection.id === 'safety' && <Pages.Safety onAccessLost={onAccessLost} />}
-        {activeSection.id === 'contact' && <Pages.Contact onAccessLost={onAccessLost} />}
-        {activeSection.id === 'features' && <Pages.Features pathname={pathname} onNavigate={navigate} onAccessLost={onAccessLost} />}
-        {activeSection.id === 'flags' && <Pages.Flags onAccessLost={onAccessLost} onOpenUser={id => navigate('/moderation/user/' + id)} />}
-        {activeSection.id === 'system' && <Pages.System onAccessLost={onAccessLost} />}
-        {activeSection.id === 'changelog' && <Pages.Changelog onAccessLost={onAccessLost} />}
-        {activeSection.id === 'activity' && <Pages.Activity onAccessLost={onAccessLost}
+        {sectionId === 'appeals' && <Pages.Appeals onAccessLost={onAccessLost} onOpenUser={id => navigate('/moderation/user/' + id)} />}
+        {sectionId === 'safety' && <Pages.Safety onAccessLost={onAccessLost} />}
+        {sectionId === 'contact' && <Pages.Contact onAccessLost={onAccessLost} />}
+        {sectionId === 'features' && <Pages.Features pathname={pathname} onNavigate={navigate} onAccessLost={onAccessLost} />}
+        {sectionId === 'flags' && <Pages.Flags onAccessLost={onAccessLost} onOpenUser={id => navigate('/moderation/user/' + id)} />}
+        {sectionId === 'system' && <Pages.System onAccessLost={onAccessLost} />}
+        {sectionId === 'changelog' && <Pages.Changelog onAccessLost={onAccessLost} />}
+        {sectionId === 'activity' && <Pages.Activity onAccessLost={onAccessLost}
           onOpenUser={id => navigate('/moderation/user/' + id)} onOpenPost={id => navigate('/moderation/post/' + id)} />}
-        {activeSection.id === 'moderation' && (isDetail
+        {sectionId === 'moderation' && (isDetail
           ? <Pages.Moderation key={location} onAccessLost={onAccessLost} pathname={pathname} onNavigate={navigate}
               returnTo={returnTo} navigationNotice={notice}
               onOpenProfilePost={id => navigate('/moderation/post/' + id, true)}

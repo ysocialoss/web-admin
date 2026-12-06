@@ -3,15 +3,23 @@ html {
 }
 
 .admin-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 12;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   height: 60px;
-  z-index: 2;
 }
 
 .admin-navbar > .bp6-navbar-group {
   flex-shrink: 0;
+}
+
+.admin-navbar > .bp6-navbar-group:first-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .admin-navbar > .bp6-navbar-group:nth-child(2) {
@@ -24,24 +32,56 @@ html {
   margin-left: auto;
 }
 
+.admin-menu-toggle {
+  display: none;
+}
+
 .admin-workspace {
   display: grid;
-  grid-template-columns: 224px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   min-height: calc(100dvh - 60px);
   background: var(--bp-palette-white);
 }
 
 .admin-sidebar {
+  position: sticky;
+  top: 60px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  height: calc(100dvh - 60px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--bp-palette-light-gray-5);
   border-right: 1px solid var(--bp-palette-light-gray-2);
-  padding: 24px 12px;
+  padding: 12px;
 }
 
 .admin-sidebar .bp6-menu {
   display: grid;
-  gap: 4px;
+  gap: 2px;
+  min-width: 0;
   background: transparent;
   padding: 0;
+}
+
+.admin-sidebar .bp6-menu-header {
+  margin: 0;
+  padding: 14px 12px 4px;
+}
+
+.admin-sidebar .bp6-menu-header:first-child {
+  display: none;
+}
+
+.admin-sidebar .bp6-menu-header h6 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .admin-sidebar .bp6-menu-item {
@@ -55,6 +95,14 @@ html {
 .admin-sidebar .admin-subnav-item {
   margin-inline-start: 16px;
   min-height: 32px;
+}
+
+.admin-nav-badge {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-collapse-toggle {
+  flex-shrink: 0;
 }
 
 .admin-feature-grid {
@@ -101,32 +149,101 @@ html {
   min-width: 0;
 }
 
+@media (min-width: 761px) {
+  .admin-workspace.is-collapsed {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .is-collapsed .admin-sidebar {
+    padding-inline: 8px;
+  }
+
+  .is-collapsed .admin-sidebar .bp6-menu-item {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .is-collapsed .admin-sidebar .bp6-menu-item > .bp6-fill {
+    display: none;
+  }
+
+  .is-collapsed .admin-sidebar .admin-subnav-item {
+    margin-inline-start: 0;
+  }
+
+  .is-collapsed .admin-sidebar .bp6-menu-header {
+    padding: 6px 0 0;
+    border-top: 1px solid var(--bp-palette-light-gray-2);
+    margin-top: 6px;
+  }
+
+  .is-collapsed .admin-sidebar .bp6-menu-header h6 {
+    display: none;
+  }
+
+  .is-collapsed .admin-nav-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 16px;
+    min-height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 16px;
+  }
+}
+
 @media (max-width: 760px) {
+  .admin-menu-toggle {
+    display: inline-flex;
+  }
+
   .admin-workspace {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
   }
 
   .admin-sidebar {
-    padding: 8px;
-    border-right: 0;
-    border-bottom: 1px solid var(--bp-palette-light-gray-2);
+    display: none;
   }
 
-  .admin-sidebar .bp6-menu {
-    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  .admin-sidebar.is-open {
+    display: flex;
+    position: fixed;
+    top: 60px;
+    bottom: 0;
+    left: 0;
+    z-index: 14;
+    width: min(86vw, 320px);
+    height: auto;
+    box-shadow: var(--bp-surface-shadow-4);
+    animation: admin-drawer-in 0.18s ease-out;
   }
 
-  .admin-sidebar .bp6-menu-item {
-    padding-inline: 8px;
+  .admin-collapse-toggle {
+    display: none;
+  }
+
+  .admin-nav-backdrop {
+    position: fixed;
+    inset: 60px 0 0;
+    z-index: 13;
+    background: rgba(17, 20, 24, 0.45);
+  }
+}
+
+@keyframes admin-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
 @media (max-width: 560px) {
-  .admin-sidebar .bp6-menu {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .admin-navbar {
     gap: 4px;
     padding-inline: 8px;
@@ -138,6 +255,12 @@ html {
 
   .admin-navbar .bp6-button-text {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar.is-open {
+    animation: none;
   }
 }
 
