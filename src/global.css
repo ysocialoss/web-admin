@@ -23,13 +23,117 @@ html {
 }
 
 .admin-navbar > .bp6-navbar-group:nth-child(2) {
-  order: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
 
-.admin-search {
-  width: min(100%, 420px);
+.admin-search-trigger {
+  min-width: 260px;
+  justify-content: flex-start;
+}
+
+.admin-search-trigger .bp6-button-text {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-search-label {
+  color: var(--bp-typography-color-muted);
+}
+
+.admin-search-key {
+  padding: 1px 6px;
+  border: 1px solid var(--bp-palette-light-gray-2);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--bp-typography-color-muted);
+}
+
+.bp6-dark .admin-search-key {
+  border-color: var(--bp-palette-dark-gray-5);
+}
+
+.admin-palette {
+  width: min(640px, calc(100vw - 24px));
+  align-self: flex-start;
+  margin-top: 12vh;
+  padding: 12px;
+}
+
+.admin-palette-list {
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: min(50vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.admin-palette-section {
+  padding: 10px 10px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bp-typography-color-muted);
+}
+
+.admin-palette-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.admin-palette-row[aria-selected="true"] {
+  background: var(--bp-surface-background-color-default-active);
+}
+
+.admin-palette-text {
+  flex: 1;
   min-width: 0;
-  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-palette-hint {
+  flex-shrink: 0;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--bp-typography-color-muted);
+}
+
+.admin-palette-status {
+  min-height: 28px;
+  padding: 8px 10px 0;
+  font-size: 13px;
+  color: var(--bp-typography-color-muted);
+}
+
+.admin-palette-retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (hover: none) {
+  .admin-search-key {
+    display: none;
+  }
 }
 
 .admin-menu-toggle {
@@ -256,6 +360,10 @@ html {
   .admin-navbar .bp6-button-text {
     display: none;
   }
+
+  .admin-search-trigger {
+    min-width: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -296,10 +404,6 @@ html {
 
 .admin-session > .bp6-card {
   width: min(100%, 420px);
-}
-
-.admin-search-status {
-  padding: 4px 8px;
 }
 
 .admin-users-results {

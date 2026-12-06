@@ -1,24 +1,19 @@
 import { moderationPath } from './moderationRoutes'
-import { useAdminOverview, voiceLabel } from './adminApi'
+import { useAdminOverview } from './adminApi'
 import { useQueueCounts } from './useQueueCounts'
 import { activeNavId, sectionIdForPath, visibleGroups } from './navigation'
+import { isPaletteShortcut } from './palette'
 import { AdminConnection } from './AdminConnection'
 import { useAdminSession } from './useAdminSession'
-import { Suspense, startTransition, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, startTransition, useEffect, useRef, useState } from 'react'
 import {
   Alignment,
   Button,
   Card,
   Classes,
-  InputGroup,
-  Menu,
-  MenuDivider,
-  MenuItem,
   Navbar,
-  PopoverNext,
 } from '@blueprintjs/core'
 import Overview, { OverviewLoading } from './Overview'
-import UserAvatar from './UserAvatar'
 import { LoadingRows, LoadingStatus } from './LoadingState'
 import PageBoundary from './PageBoundary'
 import Sidebar from './Sidebar'
@@ -26,10 +21,13 @@ import { Pages, ensureSection, prefetchIdle, prefetchSection } from './pages'
 import GroundDialogHost from './GroundDialog'
 import type { ModerationTarget } from './Moderation'
 
+const paletteModule = () => import('./CommandPalette')
+const CommandPalette = lazy(paletteModule)
+const loadPalette = () => { void paletteModule() }
+const shortcutLabel = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
+
 function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () => void; onAccessLost: () => void; signingOut: boolean }) {
-  const [searchInput, setSearchInput] = useState('')
-  const [search, setSearch] = useState('')
-  const [searchOpen, setSearchOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const [location, setLocation] = useState(() => window.location.pathname + window.location.search)
   const [pathname] = location.split('?')
   const [notice, setNotice] = useState('')
@@ -47,8 +45,6 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
     }
   })
   const overview = useAdminOverview(sectionId === 'overview' ? null : '', onAccessLost)
-  const result = useAdminOverview(search, onAccessLost)
-  const { recentPosts, recentUsers } = result.data
   const contentType = /^\/moderation\/(post|reply)\/?$/.exec(pathname)?.[1] ?? 'all'
   const isDetail = /^\/moderation\/(user|post)\/[^/]+\/?$/i.test(pathname)
   const previous: unknown = window.history.state?.returnTrail
@@ -83,7 +79,6 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
       window.history.pushState(openingDetail ? { returnTrail: trail } : null, '', path)
     }
     show(path)
-    setSearchOpen(false)
     setNavOpen(false)
     setNotice('')
   }
@@ -97,6 +92,17 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
   }, [collapsed])
 
   useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!isPaletteShortcut(event)) return
+      event.preventDefault()
+      loadPalette()
+      setPaletteOpen(open => !open)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  useEffect(() => {
     if (!navOpen) return
     const close = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setNavOpen(false)
@@ -108,16 +114,12 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
   useEffect(() => prefetchIdle(), [])
 
   useEffect(() => {
-    const handlePopState = () => { show(window.location.pathname + window.location.search); setSearchOpen(false); setNotice('') }
+    const handlePopState = () => { show(window.location.pathname + window.location.search); setNotice('') }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
-  const matchingUsers = result.loading || result.error ? [] : recentUsers
-  const matchingPosts = result.loading || result.error ? [] : recentPosts
-
   function openResult(target: ModerationTarget) {
     navigate(moderationPath(target))
-    setSearchOpen(false)
   }
   const [darkMode, setDarkMode] = useState(() => {
     try {
@@ -142,6 +144,10 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
   return (
     <>
       <GroundDialogHost />
+      {paletteOpen && <Suspense fallback={null}>
+        <CommandPalette isOpen role={queues.role} onClose={() => setPaletteOpen(false)} onNavigate={navigate}
+          onOpenResult={openResult} onAccessLost={onAccessLost} />
+      </Suspense>}
       <Navbar className="admin-navbar" aria-label="Moderation toolbar">
         <Navbar.Group>
           <Button className="admin-menu-toggle" variant="minimal" icon={navOpen ? 'cross' : 'menu'}
@@ -152,6 +158,11 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
           </Navbar.Heading>
         </Navbar.Group>
         <Navbar.Group align={Alignment.RIGHT}>
+          <Button className="admin-search-trigger" variant="outlined" icon="search" aria-label="Search pages, users and posts"
+            aria-haspopup="dialog" onClick={() => setPaletteOpen(true)} onMouseEnter={loadPalette} onFocus={loadPalette} onTouchStart={loadPalette}>
+            <span className="admin-search-label">Search or jump to</span>
+            <kbd className="admin-search-key">{shortcutLabel}</kbd>
+          </Button>
           <Button
             variant="minimal"
             icon={darkMode ? 'moon' : 'flash'}
@@ -162,50 +173,6 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
           />
           <Button variant="minimal" icon="log-out" aria-label="Sign out" onClick={onSignOut} loading={signingOut}>Sign out</Button>
         </Navbar.Group>
-        <PopoverNext
-          className="admin-search"
-          placement="bottom-end"
-          isOpen={searchOpen && search.length > 0}
-          onInteraction={(open) => setSearchOpen(open && searchInput.trim() === search)}
-          autoFocus={false}
-          enforceFocus={false}
-          shouldReturnFocusOnClose={false}
-          content={
-            <Menu aria-label="Search results">
-              {matchingUsers.length > 0 && <MenuDivider title="Users" />}
-              {matchingUsers.map((user) => <MenuItem key={user.handle} icon={<UserAvatar src={user.avatarUrl} />} text={user.name || user.handle} label={user.handle}
-                onClick={() => openResult({ kind: 'user', id: user.id })} />)}
-              {matchingPosts.length > 0 && <MenuDivider title="Posts" />}
-              {matchingPosts.map((post) => <MenuItem key={post.id} icon={post.gif || post.imageIds.length ? 'media' : post.song ? 'music' : post.voiceUrl ? (post.voiceKind === 'audio' ? 'music' : 'volume-up') : 'document'}
-                text={post.content || post.gif?.title || (post.imageIds.length ? 'Image attachment' : post.song ? `${post.song.title} by ${post.song.artist}` : post.voiceUrl ? voiceLabel(post) : post.kind)} label={post.author}
-                onClick={() => openResult({ kind: 'post', id: post.id })} />)}
-              {result.loading && <li className="admin-search-status"><LoadingStatus label="Searching…" /></li>}
-              {result.error && <>
-                <li className="admin-search-status" role="alert">{result.error}</li>
-                <MenuItem text="Retry search" icon="refresh" shouldDismissPopover={false} onClick={result.refresh} />
-              </>}
-              {!result.loading && !result.error && matchingUsers.length === 0 && matchingPosts.length === 0 && <MenuItem disabled text="No results found" />}
-            </Menu>
-          }
-        >
-          <InputGroup leftIcon="search" placeholder="Search users and posts…" aria-label="Search users and posts" type="search"
-            value={searchInput}
-            maxLength={255}
-            onChange={(event) => {
-              setSearchInput(event.currentTarget.value)
-              setSearchOpen(false)
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') setSearchOpen(false)
-              if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
-              event.preventDefault()
-              const submitted = searchInput.trim()
-              if (submitted === search) result.refresh()
-              else setSearch(submitted)
-              setSearchOpen(Boolean(submitted))
-            }}
-          />
-        </PopoverNext>
       </Navbar>
       <div className={'admin-workspace' + (collapsed ? ' is-collapsed' : '')}>
       <Sidebar groups={groups} activeId={activeNav} pathname={pathname} counts={queues.counts} collapsed={collapsed} open={navOpen}
