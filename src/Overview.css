@@ -549,3 +549,11 @@
     gap: 2px;
   }
 }
+
+.overview-system {
+  min-height: 241px;
+}
+
+.overview-placeholder {
+  min-height: 257px;
+}

@@ -52,7 +52,7 @@ export default function Overview({ data, queues, onOpenModeration, onNavigate, o
         <strong className="overview-metric-number">{Number(metric.value).toLocaleString()}</strong>
         <Text className={Classes.TEXT_MUTED}>{metric.detail}</Text>
       </Card>)}
-      <Card className="admin-metric">
+      <Card className="admin-metric overview-system">
         <Icon icon="pulse" className="admin-metric-icon" />
         <Text className={Classes.TEXT_MUTED}>System status</Text>
         {!status ? (system.error ? <Tag minimal intent="warning">Unavailable</Tag> : <LoadingStatus label="Checking services…" />) : <>
@@ -67,6 +67,9 @@ export default function Overview({ data, queues, onOpenModeration, onNavigate, o
         </>}
       </Card>
     </div>
+    {!status && !system.error && <div className="overview-metrics overview-metrics-secondary" aria-hidden="true">
+      {[0, 1, 2].map(index => <Card key={index} className="admin-metric overview-placeholder" />)}
+    </div>}
     {status && <div className="overview-metrics overview-metrics-secondary" aria-label="Operations summary">
       {available(status.community) && <Card className="admin-metric">
         <Text className={Classes.TEXT_MUTED}>Community</Text>
