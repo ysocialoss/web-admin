@@ -5,7 +5,7 @@ import { activeNavId, sectionIdForPath, visibleGroups } from './navigation'
 import { isPaletteShortcut } from './palette'
 import { AdminConnection } from './AdminConnection'
 import { useAdminSession } from './useAdminSession'
-import { Suspense, lazy, startTransition, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, startTransition, useCallback, useEffect, useRef, useState } from 'react'
 import {
   Alignment,
   Button,
@@ -90,6 +90,12 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
       return
     }
   }, [collapsed])
+
+  const navigateRef = useRef(navigate)
+  useEffect(() => {
+    navigateRef.current = navigate
+  })
+  const navigateStable = useCallback((path: string) => navigateRef.current(path), [])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -176,7 +182,7 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
       </Navbar>
       <div className={'admin-workspace' + (collapsed ? ' is-collapsed' : '')}>
       <Sidebar groups={groups} activeId={activeNav} pathname={pathname} counts={queues.counts} collapsed={collapsed} open={navOpen}
-        onNavigate={navigate} onIntent={prefetchSection} onToggleCollapsed={() => setCollapsed(value => !value)} />
+        onNavigate={navigateStable} onIntent={prefetchSection} onToggleCollapsed={() => setCollapsed(value => !value)} />
       {navOpen && <div className="admin-nav-backdrop" onClick={() => setNavOpen(false)} aria-hidden="true" />}
       <main className="admin-main" aria-busy={navigating}>
       <PageBoundary key={pathname}>
