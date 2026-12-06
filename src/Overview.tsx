@@ -6,10 +6,13 @@ import { LoadingRows, LoadingStatus } from './LoadingState'
 import { voiceLabel, type AdminOverview } from './adminApi'
 import type { ModerationTarget } from './Moderation'
 import { Button, Card, Classes, H1, H2, HTMLTable, Icon, Tag, Text } from '@blueprintjs/core'
+import { attentionItems } from './navigation'
+import type { QueueState } from './queueCounts'
 import './Overview.css'
 
-export default function Overview({ data, onOpenModeration, onNavigate, onRefresh, onAccessLost }: {
+export default function Overview({ data, queues, onOpenModeration, onNavigate, onRefresh, onAccessLost }: {
   data: AdminOverview
+  queues: QueueState
   onOpenModeration: (target: ModerationTarget) => void
   onNavigate: (path: string) => void
   onRefresh: () => void
@@ -18,14 +21,32 @@ export default function Overview({ data, onOpenModeration, onNavigate, onRefresh
   const system = useSystemStatus(onAccessLost, 30_000)
   const status = system.data
   const overall = status && overallStatus(status.services)
+  const attention = attentionItems(queues.counts, queues.role)
+  const oldestReport = status && available(status.moderation) ? status.moderation.oldestOpenReportAt : null
 
   return <section className="overview" aria-labelledby="overview-title">
     <header className="overview-heading">
       <H1 id="overview-title">Overview</H1>
       <Button icon="refresh" variant="minimal" onClick={() => { onRefresh(); system.refresh() }}>Refresh</Button>
     </header>
+    <Card className="overview-attention" aria-labelledby="attention-heading">
+      <H2 id="attention-heading">Needs attention</H2>
+      {!queues.counts && <LoadingRows rows={2} />}
+      {queues.counts && attention.length === 0 && <p className="overview-attention-clear">
+        <Icon icon="tick-circle" /> All queues are clear.
+      </p>}
+      {attention.length > 0 && <ul>
+        {attention.map(({ item, count }) => <li key={item.id}>
+          <Button variant="minimal" fill alignText="left" icon={item.icon} endIcon="arrow-right" onClick={() => onNavigate(item.path)}>
+            <span className="overview-attention-title">{item.title}</span>
+            {item.id === 'reports' && oldestReport && <span className={Classes.TEXT_MUTED}>oldest {formatAge(oldestReport)}</span>}
+            <Tag round minimal intent={item.id === 'safety' ? 'danger' : 'none'}>{count.toLocaleString()}</Tag>
+          </Button>
+        </li>)}
+      </ul>}
+    </Card>
     <div className="overview-metrics" aria-label="Community summary">
-      {data.metrics.map(metric => <Card key={metric.label} className="admin-metric">
+      {data.metrics.filter(metric => metric.label !== 'Open reports').map(metric => <Card key={metric.label} className="admin-metric">
         <Icon icon={metric.label === 'Users' ? 'people' : 'document'} className="admin-metric-icon" />
         <Text className={Classes.TEXT_MUTED}>{metric.label}</Text>
         <strong className="overview-metric-number">{Number(metric.value).toLocaleString()}</strong>

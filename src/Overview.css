@@ -17,6 +17,42 @@
   margin: 0;
 }
 
+.overview-attention {
+  margin-bottom: 24px;
+  min-height: 112px;
+}
+
+.overview-attention h2 {
+  margin: 0 0 8px;
+}
+
+.overview-attention ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.overview-attention .bp6-button-text {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+}
+
+.overview-attention-title {
+  flex: 1;
+}
+
+.overview-attention-clear {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
 .overview-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
