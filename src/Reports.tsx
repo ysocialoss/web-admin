@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Button, ButtonGroup, Callout, Card, Checkbox, Classes, Dialog, DialogBody, DialogFooter, FormGroup, H1, H4,
   HTMLSelect, HTMLTable, InputGroup, NonIdealState, SegmentedControl, Tag, Text, TextArea,
@@ -14,11 +14,31 @@ import { emptyGround, groundReady, reasonClause, type Ground } from './ground'
 import { PostImage } from './PostPreview'
 import UserAvatar from './UserAvatar'
 import { pageUrl, useHistoryPage } from './useHistoryPage'
+import { neighbors, readTrail, stepIndex, triageKey, writeTrail, type TriageKey } from './reportTrail'
 
 type Status = 'open' | 'resolved' | 'dismissed' | 'all'
 type TargetType = 'all' | 'post' | 'user' | 'message'
 type Sort = 'newest' | 'oldest' | 'most_reported'
 const statusIntent: Record<ReportRow['status'], Intent> = { open: 'warning', resolved: 'success', dismissed: 'none' }
+function useTriageKeys(handler: (action: TriageKey) => void, enabled: boolean) {
+  const latest = useRef(handler)
+  useEffect(() => {
+    latest.current = handler
+  })
+  useEffect(() => {
+    if (!enabled) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return
+      const action = triageKey(event)
+      if (!action) return
+      event.preventDefault()
+      latest.current(action)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [enabled])
+}
+
 const targetLabels = { post: 'Post', user: 'Profile', message: 'Message' }
 
 function snapshotExcerpt(snapshot: ReportSnapshot) {
@@ -67,6 +87,7 @@ function ReportQueue({ onOpen, onAccessLost }: { onOpen: (id: string) => void; o
   const [revision, setRevision] = useState(0)
   const [result, setResult] = useState<{ key: string; data: ReturnType<typeof reportPage.parse> } | { key: string; error: string } | null>(null)
   const key = JSON.stringify({ filters, page, revision })
+  const [cursor, setCursor] = useState<{ key: string; index: number }>({ key: '', index: -1 })
 
   useEffect(() => {
     const restore = () => setFilters(readFilters())
@@ -102,6 +123,23 @@ function ReportQueue({ onOpen, onAccessLost }: { onOpen: (id: string) => void; o
   const current = result?.key === key ? result : null
   const data = current && 'data' in current ? current.data : null
   const error = current && 'error' in current ? current.error : ''
+  const rows = data?.reports
+  const active = cursor.key === key ? cursor.index : -1
+
+  useEffect(() => {
+    if (rows) writeTrail(rows.map(row => row.id))
+  }, [rows])
+
+  useEffect(() => {
+    document.querySelector('.admin-row-active')?.scrollIntoView({ block: 'nearest' })
+  }, [active, rows])
+
+  useTriageKeys(action => {
+    if (!rows || rows.length === 0) return
+    if (action === 'next') setCursor({ key, index: stepIndex(active, 1, rows.length) })
+    else if (action === 'prev') setCursor({ key, index: stepIndex(active, -1, rows.length) })
+    else if (action === 'open' && rows[active]) onOpen(rows[active].id)
+  }, true)
 
   return <section className="overview" aria-labelledby="reports-heading">
     <header className="overview-heading">
@@ -125,6 +163,7 @@ function ReportQueue({ onOpen, onAccessLost }: { onOpen: (id: string) => void; o
             options={[{ label: 'Newest', value: 'newest' }, { label: 'Oldest', value: 'oldest' }, { label: 'Most reported', value: 'most_reported' }]} />
         </FormGroup>
       </div>
+      <p className={Classes.TEXT_MUTED + ' admin-keyboard-hint'}>Press J and K to move through the list and Enter to open a report.</p>
       {error && <Callout intent="danger" role="alert">{error} <Button onClick={() => setRevision(value => value + 1)}>Retry</Button></Callout>}
       {!error && !data && <><LoadingStatus label="Loading reports…" /><LoadingRows rows={5} /></>}
       {data && <>
@@ -134,7 +173,8 @@ function ReportQueue({ onOpen, onAccessLost }: { onOpen: (id: string) => void; o
               <th scope="col">Content</th><th scope="col">Reason</th><th scope="col">Reported</th>
               <th scope="col">Reporter</th><th scope="col">Status</th><th scope="col">Received</th>
             </tr></thead>
-            <tbody>{data.reports.map(row => <tr key={row.id} onClick={() => onOpen(row.id)}>
+            <tbody>{data.reports.map((row, position) => <tr key={row.id} onClick={() => onOpen(row.id)}
+              className={position === active ? 'admin-row-active' : undefined} aria-current={position === active ? 'true' : undefined}>
               <td>
                 <div className="admin-report-target">
                   <Tag minimal>{targetLabel(row)}</Tag>
@@ -250,6 +290,16 @@ function ReportView({ id, onBack, onOpenReport, onOpenUser, onOpenPost, onAccess
   const current = state?.revision === revision ? state : undefined
   const report = current?.report
   const [escalating, setEscalating] = useState(false)
+  const [trail] = useState(readTrail)
+  const around = neighbors(trail, id)
+  const canDecide = report?.status === 'open' && report.canResolve
+
+  useTriageKeys(action => {
+    if (action === 'next' && around.next) onOpenReport(around.next)
+    else if (action === 'prev' && around.prev) onOpenReport(around.prev)
+    else if (action === 'dismiss' && canDecide) setDialog('dismiss')
+    else if (action === 'resolve' && canDecide) setDialog('resolve')
+  }, dialog === null && !escalating)
 
   async function reopen() {
     setBusy(true)
@@ -268,12 +318,23 @@ function ReportView({ id, onBack, onOpenReport, onOpenUser, onOpenPost, onAccess
   }
 
   return <section className="overview" aria-labelledby="report-heading">
-    <Button variant="minimal" icon="arrow-left" className="admin-back" onClick={onBack}>Reports</Button>
+    <div className="admin-report-nav">
+      <Button variant="minimal" icon="arrow-left" className="admin-back" onClick={onBack}>Reports</Button>
+      {around.index >= 0 && <div className="admin-report-steps">
+        <span className={Classes.TEXT_MUTED} aria-live="polite">Report {around.index + 1} of {around.total}</span>
+        <ButtonGroup>
+          <Button icon="chevron-up" aria-label="Previous report" title="Previous report (K)" disabled={!around.prev}
+            onClick={() => around.prev && onOpenReport(around.prev)} />
+          <Button icon="chevron-down" aria-label="Next report" title="Next report (J)" disabled={!around.next}
+            onClick={() => around.next && onOpenReport(around.next)} />
+        </ButtonGroup>
+      </div>}
+    </div>
     <header className="overview-heading">
       <H1 id="report-heading">{report ? `${targetLabel(report)} report` : 'Report'}</H1>
-      {report?.status === 'open' && report.canResolve && <ButtonGroup>
-        <Button icon="cross" onClick={() => setDialog('dismiss')}>Dismiss</Button>
-        <Button intent="primary" icon="take-action" onClick={() => setDialog('resolve')}>Take action</Button>
+      {canDecide && <ButtonGroup>
+        <Button icon="cross" title="Dismiss (D)" onClick={() => setDialog('dismiss')}>Dismiss</Button>
+        <Button intent="primary" icon="take-action" title="Take action (R)" onClick={() => setDialog('resolve')}>Take action</Button>
       </ButtonGroup>}
       {report && report.status !== 'open' && <Button icon="undo" loading={busy} onClick={() => void reopen()}>Reopen</Button>}
       {report && <Button icon="high-priority" intent={report.escalatedAt ? 'none' : 'warning'} onClick={() => setEscalating(true)}>

@@ -830,3 +830,34 @@ html {
   opacity: 0.6;
   transition: opacity 0.15s 0.12s;
 }
+
+.admin-panel .overview-table.bp6-html-table tbody tr.admin-row-active > td {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.admin-panel .overview-table.bp6-html-table tbody tr.admin-row-active > td:first-child {
+  box-shadow: inset 3px 0 0 currentColor;
+}
+
+.admin-report-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-report-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-keyboard-hint {
+  margin: 0 0 8px;
+}
+
+@media (hover: none) {
+  .admin-keyboard-hint {
+    display: none;
+  }
+}
