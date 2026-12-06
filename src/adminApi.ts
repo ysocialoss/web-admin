@@ -470,17 +470,3 @@ export async function escalateReport(id: string, authority: string, reference: s
 export async function reopenReport(id: string) {
   await adminRequest('/api/admin/reports/' + id + '/reopen', undefined, { method: 'POST' })
 }
-
-export function useOpenReportCount(onAccessLost: () => void, refreshKey: unknown) {
-  const [count, setCount] = useState<number | null>(null)
-  useEffect(() => {
-    const controller = new AbortController()
-    const load = () => adminRequest('/api/admin/reports/summary', controller.signal)
-      .then(value => setCount(z.object({ open: z.number() }).parse(value).open))
-      .catch(cause => { if (cause instanceof AdminAccessError) onAccessLost() })
-    void load()
-    const timer = window.setInterval(() => void load(), 60_000)
-    return () => { controller.abort(); window.clearInterval(timer) }
-  }, [onAccessLost, refreshKey])
-  return count
-}

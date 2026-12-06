@@ -1,5 +1,6 @@
 import { moderationPath } from './moderationRoutes'
-import { useAdminOverview, useOpenReportCount, voiceLabel } from './adminApi'
+import { useAdminOverview, voiceLabel } from './adminApi'
+import { useQueueCounts } from './useQueueCounts'
 import { AdminConnection } from './AdminConnection'
 import { useAdminSession } from './useAdminSession'
 import { Fragment, useEffect, useState } from 'react'
@@ -60,7 +61,7 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
   const [pathname] = location.split('?')
   const [notice, setNotice] = useState('')
   const [reportRevision, setReportRevision] = useState(0)
-  const openReports = useOpenReportCount(onAccessLost, reportRevision)
+  const queues = useQueueCounts(onAccessLost, reportRevision)
   const activeSection = sections.find((section) => pathname.split('/')[1] === section.id) ?? sections[0]
   const activeNav = /^\/moderation\/user\//i.test(pathname) ? 'users' : activeSection.id
   const overview = useAdminOverview(activeSection.id === 'overview' ? null : '', onAccessLost)
@@ -192,7 +193,7 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
             const current = activeNav === section.id && !(section.id === 'features' && pathname.split('/')[2])
             return <Fragment key={section.id}>
               <MenuItem icon={section.icon} text={section.title}
-                label={section.id === 'reports' && openReports ? String(openReports) : undefined}
+                label={section.id === 'reports' && queues.counts?.reports ? String(queues.counts.reports) : undefined}
                 active={current} aria-current={current ? 'page' : undefined}
                 href={section.path} onClick={event => {
                   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
