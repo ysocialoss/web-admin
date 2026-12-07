@@ -21,6 +21,7 @@ export const navGroups: NavGroup[] = [
   { id: 'community', title: 'Community', items: [
     { id: 'moderation', title: 'Content review', icon: 'document-open', path: '/moderation' },
     { id: 'users', title: 'Users', icon: 'people', path: '/users' },
+    { id: 'voice-chats', title: 'Voice chats', icon: 'headset', path: '/voice-chats' },
   ] },
   { id: 'manage', title: 'Manage', items: [
     { id: 'features', title: 'Features', icon: 'cog', path: '/features' },

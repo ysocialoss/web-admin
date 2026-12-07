@@ -68,11 +68,13 @@ export const available = <T extends object>(value: T | { error: true }): value i
 
 export const serviceLabels: Record<string, string> = {
   database: 'Database', r2: 'Media storage', cns: 'Login provider (CNS)', klipy: 'GIF provider (Klipy)', nsfw: 'NSFW scanner',
+  voice: 'Voice chat server (LiveKit)',
 }
 export const integrationLabels: Record<string, string> = {
   mediaStorage: 'Media storage (R2)', gifSearch: 'GIF search', webPush: 'Web push', github: 'GitHub connections',
   discord: 'Discord connections', twitch: 'Twitch connections', steam: 'Steam connections', domainConnect: 'Domain Connect',
   adminOrigin: 'Admin origin (moderation writes)', encryptedSessions: 'Session encryption key',
+  voiceChats: 'Voice chats (LiveKit)',
 }
 
 export function useSystemStatus(onAccessLost: () => void, pollMs: number | null = 30_000) {
@@ -120,11 +122,13 @@ export function formatAge(iso: string, now = Date.now()) {
   return formatDuration(Math.max(0, (now - new Date(iso).getTime()) / 1000))
 }
 
-export const statusIntent = (status: string): Intent => status === 'ok' ? 'success' : status === 'rate_limited' ? 'warning' : 'danger'
-export const statusText = (status: string) => status === 'ok' ? 'Operational' : status === 'rate_limited' ? 'Rate limited' : 'Unavailable'
+export const statusIntent = (status: string): Intent =>
+  status === 'ok' ? 'success' : status === 'off' ? 'none' : status === 'rate_limited' ? 'warning' : 'danger'
+export const statusText = (status: string) =>
+  status === 'ok' ? 'Operational' : status === 'off' ? 'Not configured' : status === 'rate_limited' ? 'Rate limited' : 'Unavailable'
 
 export function overallStatus(services: SystemStatus['services']) {
-  const entries = Object.entries(services)
+  const entries = Object.entries(services).filter(([, check]) => check.status !== 'off')
   if (services.database && services.database.status !== 'ok') return { intent: 'danger' as const, text: 'Major outage' }
   if (entries.some(([, check]) => check.status !== 'ok')) return { intent: 'warning' as const, text: 'Degraded' }
   return { intent: 'success' as const, text: 'All systems operational' }
