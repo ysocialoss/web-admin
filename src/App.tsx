@@ -206,6 +206,8 @@ function ConnectedApp({ onSignOut, onAccessLost, signingOut }: { onSignOut: () =
         {sectionId === 'features' && <Pages.Features pathname={pathname} onNavigate={navigate} onAccessLost={onAccessLost} />}
         {sectionId === 'flags' && <Pages.Flags onAccessLost={onAccessLost} onOpenUser={id => navigate('/moderation/user/' + id)} />}
         {sectionId === 'system' && <Pages.System onAccessLost={onAccessLost} />}
+        {sectionId === 'voice-chats' && <Pages.VoiceChats onAccessLost={onAccessLost}
+          onOpenUser={id => navigate('/moderation/user/' + id)} onOpenPost={id => navigate('/moderation/post/' + id)} />}
         {sectionId === 'changelog' && <Pages.Changelog onAccessLost={onAccessLost} />}
         {sectionId === 'activity' && <Pages.Activity onAccessLost={onAccessLost}
           onOpenUser={id => navigate('/moderation/user/' + id)} onOpenPost={id => navigate('/moderation/post/' + id)} />}

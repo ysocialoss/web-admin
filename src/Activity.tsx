@@ -36,11 +36,12 @@ const actionLabels: Record<string, string> = {
   setEventStages: 'Changed event stages', setEventStageOverride: 'Changed event stage override',
   reviewEventSubmission: 'Reviewed event entry', publishEventResults: 'Published event results', unpublishEventResults: 'Unpublished event results',
   banUser: 'Banned account', unbanUser: 'Unbanned account', removeUser: 'Removed account',
+  endVoiceChat: 'Ended voice chat',
 }
 const label = (action: string) => actionLabels[action] ?? action
 const destructive = new Set(['removePost', 'removeImageFlag', 'banUser', 'removeUser', 'deleteEvent'])
 const intentFor = (action: string): Intent => destructive.has(action) ? 'danger' : ['approveUser', 'unbanUser', 'unhidePost'].includes(action) ? 'success' : 'primary'
-const postActions = new Set(['hidePost', 'unhidePost', 'editPostText', 'removeGif', 'removeVoice', 'removeSong', 'addImage', 'replaceImage', 'removeImage', 'removeImages', 'clearAttachments'])
+const postActions = new Set(['hidePost', 'unhidePost', 'editPostText', 'removeGif', 'removeVoice', 'removeSong', 'addImage', 'replaceImage', 'removeImage', 'removeImages', 'clearAttachments', 'endVoiceChat'])
 
 type Filters = { q: string; actions: string[]; actor: string; target: string; from: string; to: string; sort: 'newest' | 'oldest'; size: number }
 const defaults: Filters = { q: '', actions: [], actor: '', target: '', from: '', to: '', sort: 'newest', size: 25 }

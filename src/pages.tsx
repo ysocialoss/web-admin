@@ -14,6 +14,7 @@ const loaders = {
   activity: () => import('./Activity'),
   moderation: () => import('./Moderation'),
   contentReview: () => import('./ContentReview'),
+  voiceChats: () => import('./VoiceChats'),
 }
 
 type PageName = keyof typeof loaders
@@ -51,6 +52,7 @@ export const Pages = {
   Activity: page('activity', loaders.activity),
   Moderation: page('moderation', loaders.moderation),
   ContentReview: page('contentReview', loaders.contentReview),
+  VoiceChats: page('voiceChats', loaders.voiceChats),
 }
 
 const sectionPages: Record<string, PageName[]> = {
@@ -66,6 +68,7 @@ const sectionPages: Record<string, PageName[]> = {
   changelog: ['changelog'],
   activity: ['activity'],
   moderation: ['contentReview', 'moderation'],
+  'voice-chats': ['voiceChats'],
 }
 
 export function prefetchSection(id: string) {
@@ -81,6 +84,7 @@ export function ensureSection(id: string): Promise<void> | undefined {
 const firstWave: PageName[] = ['reports', 'users', 'waitlist']
 const laterWave: PageName[] = [
   'moderation', 'contentReview', 'appeals', 'flags', 'activity', 'system', 'features', 'safety', 'contact', 'changelog',
+  'voiceChats',
 ]
 
 export function prefetchIdle() {
