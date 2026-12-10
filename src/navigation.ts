@@ -26,6 +26,7 @@ export const navGroups: NavGroup[] = [
   { id: 'manage', title: 'Manage', items: [
     { id: 'features', title: 'Features', icon: 'cog', path: '/features' },
     { id: 'changelog', title: 'Changelog', icon: 'git-commit', path: '/changelog' },
+    { id: 'payments', title: 'Payment calendar', icon: 'calendar', path: '/payments', adminOnly: true },
   ] },
   { id: 'monitor', title: 'Monitoring', items: [
     { id: 'activity', title: 'Activity history', icon: 'history', path: '/activity' },

@@ -304,6 +304,8 @@ const requestErrors = new Map([
   ['release_empty', 'This app has no unreleased entries to release.'],
   ['changelog_entry_released', 'This entry was already released and can no longer change.'],
   ['invalid_release', 'Enter a release tag of up to 128 characters.'],
+  ['invalid_payment', 'Check the payment: amount with up to two decimals, a three-letter currency, and an end date on or after the first due date.'],
+  ['payment_not_found', 'This payment was already deleted.'],
   ['ground_required', 'Choose a ground and describe the facts. The user receives them as the statement of reasons.'],
   ['invalid_ground', 'Choose a valid terms clause or legal ground and describe the facts.'],
   ['invalid_content','Use up to 2,000 characters and no more than two blank lines in a row. A post without attachments needs text.'],
